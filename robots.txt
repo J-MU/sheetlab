@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://j-mu.github.io/sheetlab/sitemap.xml

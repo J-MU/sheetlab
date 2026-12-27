@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>엑셀 XLOOKUP 다중 조건 조회 &amp; 왼쪽 열 값 찾기 완전 가이드 | SheetLab</title>
+  <meta name="description" content="VLOOKUP이 막히는 두 순간 — 왼쪽 열 값 찾기와 다중 조건 조회. XLOOKUP으로 둘 다 해결하는 방법을 주문표 예제로 따라 하고, 바로 쓸 수 있는 예제 워크북(.xlsx)을 무료로 내려받으세요.">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="엑셀 XLOOKUP 다중 조건 조회 &amp; 왼쪽 열 값 찾기 완전 가이드">
+  <meta property="og:description" content="왼쪽 열 조회, 다중 조건 조회, INDEX/MATCH 호환 수식까지 — 주문표 예제 워크북과 함께 10분 만에 정리하는 XLOOKUP.">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+  <meta property="og:image:width" content="3040">
+  <meta property="og:image:height" content="1440">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:modified_time" content="2026-12-27">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="엑셀 XLOOKUP 다중 조건 조회 &amp; 왼쪽 열 값 찾기 완전 가이드">
+  <meta name="twitter:description" content="VLOOKUP이 막히는 왼쪽 열 조회와 다중 조건 조회를 XLOOKUP으로 해결하는 실전 가이드 + 무료 예제 워크북.">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "엑셀 XLOOKUP 다중 조건 조회 & 왼쪽 열 값 찾기 완전 가이드",
+    "description": "VLOOKUP이 막히는 왼쪽 열 조회와 다중 조건 조회를 XLOOKUP으로 해결하는 방법과 INDEX/MATCH 호환 수식, 무료 예제 워크북 안내.",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png",
+    "datePublished": "2026-12-27",
+    "dateModified": "2026-12-27",
+    "inLanguage": "ko",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "XLOOKUP은 Excel 2019에서도 쓸 수 있나요?",
+        "acceptedAnswer": {"@type": "Answer", "text": "아니요. XLOOKUP은 Excel 2021과 Microsoft 365(Excel 365)부터 지원됩니다. Excel 2019 이하에서는 INDEX/MATCH 배열 수식으로 같은 결과를 낼 수 있습니다."}
+      },
+      {
+        "@type": "Question",
+        "name": "Google Sheets에서도 똑같이 동작하나요?",
+        "acceptedAnswer": {"@type": "Answer", "text": "네. Google Sheets는 XLOOKUP과 FILTER를 모두 지원하며, 배열 수식에 Ctrl+Shift+Enter가 필요 없습니다."}
+      },
+      {
+        "@type": "Question",
+        "name": "조건이 세 개면 어떻게 하나요?",
+        "acceptedAnswer": {"@type": "Answer", "text": "곱하기를 하나 더 붙이면 됩니다. (B2:B10=\"East\")*(C2:C10=\"USB-C Hub\")*(D2:D10=\"Online\") 처럼 조건 비교식을 계속 곱하면 됩니다."}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/ko/" aria-label="SheetLab 한국어 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">KO</span>
+      </a>
+      <nav class="lang-switch" aria-label="언어 선택">
+        <a href="/sheetlab/ko/posts/xlookup-multi-criteria.html" hreflang="ko" lang="ko" aria-current="page">한국어</a>
+        <a href="/sheetlab/en/posts/xlookup-multi-criteria.html" hreflang="en" lang="en">English</a>
+        <a href="/sheetlab/ja/posts/xlookup-multi-criteria.html" hreflang="ja" lang="ja">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/ko/">한국어</a></li>
+          <li aria-current="page">XLOOKUP 다중 조건·왼쪽 열 조회</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · XLOOKUP</span>
+        <h1>엑셀 XLOOKUP 다중 조건 조회 &amp; 왼쪽 열 값 찾기 완전 가이드</h1>
+        <p class="lede">
+          VLOOKUP은 찾는 값이 왼쪽에 있어야 하고, 조건도 하나만 쓸 수 있습니다. XLOOKUP은 두 제약을 모두 없앱니다.
+          실제 주문표 예제로 <strong>왼쪽 열 값 찾기</strong>와 <strong>지역 + 제품 다중 조건 조회</strong>를 따라 해 보고,
+          바로 써먹을 수 있는 예제 워크북을 내려받아 보세요.
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2026-12-27">2026년 12월 27일</time></span>
+          <span>약 8분</span>
+          <span>Excel 365 · Excel 2021 · Google Sheets</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          엑셀을 오래 쓰다 보면 결국 한 번은 부딪히는 벽이 있습니다. "찾을 값이 오른쪽에 있는데 왼쪽 값을 가져와야 해요",
+          그리고 "지역이랑 제품, 두 가지 조건이 동시에 맞는 행을 찾아야 해요". VLOOKUP으로는 두 경우 모두 한 번에 해결되지 않아
+          시트를 재배치하거나 보조 열을 몰래 끼워 넣어야 했죠.
+        </p>
+        <p>
+          <strong>XLOOKUP</strong>은 이 두 문제를 함수 하나로 끝냅니다. 이 글에서는 실제 샘플 주문표로 왼쪽 열 조회와 다중 조건 조회를
+          차근차근 따라 한 뒤, XLOOKUP이 없는 구버전 엑셀을 위한 INDEX/MATCH 호환 수식까지 정리합니다.
+        </p>
+
+        <div class="callout">
+          <span class="badge">요약</span>
+          <div>
+            <p><strong>왼쪽 열 조회</strong> — <code>=XLOOKUP(찾을값, 찾을범위, 반환범위)</code>: 반환범위를 어디에든 지정할 수 있습니다.</p>
+            <p><strong>다중 조건 조회</strong> — <code>=XLOOKUP(1, (조건1)*(조건2), 반환범위)</code>: 조건이 모두 참인 첫 행을 찾습니다.</p>
+          </div>
+        </div>
+
+        <h2 id="why"><span class="num">1</span>VLOOKUP이 막히는 두 가지 순간</h2>
+        <p>
+          <code>VLOOKUP(찾을값, 범위, 열번호, FALSE)</code>는 첫 번째 열에서 값을 찾고, 그 열에서 오른쪽으로 몇 번째 열인지
+          세어서 값을 가져옵니다. 그러다 보니 두 구간에서 막힙니다.
+        </p>
+        <ul>
+          <li>
+            <strong>왼쪽 열을 가져올 수 없습니다.</strong> 제품 코드로 제품명을 찾는데 제품명 열이 코드 열의 왼쪽에 있으면,
+            VLOOKUP의 열 번호에 음수를 쓸 수 없습니다. 시트 열을 바꾸거나, INDEX/MATCH로 우회해야 했습니다.
+          </li>
+          <li>
+            <strong>조건은 하나뿐입니다.</strong> "지역 = East 이면서 제품 = USB-C Hub"인 행을 찾으려면,
+            <code>=B2&amp;"|"&amp;C2</code> 같은 보조 열(키 열)을 만들어 두 조건을 이어 붙인 다음 그 열로 VLOOKUP을 걸어야 합니다.
+            조건이 하나 늘 때마다 보조 열과 수식이 함께 늘어납니다.
+          </li>
+        </ul>
+
+        <h2 id="compare"><span class="num">2</span>VLOOKUP vs XLOOKUP 한눈에 비교</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>항목</th><th>VLOOKUP</th><th>XLOOKUP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>왼쪽 열 값 가져오기</td><td class="no">불가능 (오른쪽으로만 반환)</td><td class="yes">가능 — 반환 범위를 자유롭게 지정</td></tr>
+              <tr><td>다중 조건</td><td class="no">불가능 (보조 열 필요)</td><td class="yes">가능 — <code>(조건1)*(조건2)</code></td></tr>
+              <tr><td>열 번호 세기</td><td>직접 세어야 함, 열 삽입 시 수식이 깨짐</td><td>반환 범위를 지정하므로 불필요</td></tr>
+              <tr><td>정렬</td><td>근사 일치 시 정렬 필요</td><td>정렬 불필요</td></tr>
+              <tr><td>값이 없을 때</td><td><code>#N/A</code> 오류</td><td>4번째 인수로 대체 값 지정</td></tr>
+              <tr><td>한 행 전체 반환</td><td>불가능</td><td>가능 (범위 반환 → 여러 열이 한 번에 채워짐)</td></tr>
+              <tr><td>사용 가능 버전</td><td>모든 엑셀 버전</td><td>Excel 2021 · Microsoft 365 · Google Sheets</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">표 1. VLOOKUP과 XLOOKUP 비교</p>
+
+        <h2 id="workbook"><span class="num">3</span>예제 워크북: Orders 시트</h2>
+        <p>
+          이 글의 모든 예제는 아래 워크북 하나로 연습할 수 있습니다. <strong>Orders</strong> 시트에는 9건의 샘플 주문이
+          A~G열(<code>Order ID</code>, <code>Region</code>, <code>Product</code>, <code>Channel</code>, <code>Qty</code>,
+          <code>Unit Price</code>, <code>Total</code>)에 들어 있습니다. 세 지역(West·East·North)과 세 제품(Laptop Stand·USB-C Hub·Desk Lamp)의
+          조합이 한 번씩만 나오도록 꾸며서, 어떤 조건으로 찾아도 결과가 유일합니다.
+        </p>
+        <p>
+          G열의 합계는 <code>=E2*F2</code> 수식을 아래로 채운 것이고, 12행의 <strong>TOTAL</strong>은 <code>=SUM(E2:E10)</code>과
+          <code>=SUM(G2:G10)</code>입니다. 데이터는 모두 영문과 숫자뿐이라 엑셀 언어·지역 설정과 관계없이 그대로 동작합니다.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-orders-sheet.png"
+               alt="Orders 시트: 9건의 주문이 A~G열에 정리되어 있고, G2 셀이 선택되어 수식 입력줄에 =E2*F2 가 표시된 엑셀 화면."
+               width="2280" height="1400" loading="lazy">
+          <figcaption>그림 1. Orders 시트 — G2 셀을 선택하면 수식 입력줄(fx)에 <code>=E2*F2</code>가 보입니다. 12행 TOTAL은 SUM 수식입니다.</figcaption>
+        </figure>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel 워크북 · 8 KB · 시트 2개 (Orders, Lookup_Guide) · 수식 포함</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> 예제 워크북 내려받기
+            </a>
+          </div>
+        </div>
+
+        <h2 id="left-lookup"><span class="num">4</span>왼쪽 열 값 찾기 — 코드로 제품명 찾기</h2>
+        <p>
+          <strong>Lookup_Guide</strong> 시트의 첫 번째 예제는 제품 목록입니다. B6:B8에 제품명, C6:C8에 코드(SKU-101·SKU-102·SKU-103),
+          D6:D8에 단가, E6:E8에 카테고리가 있고, 노란 입력 칸 <strong>B10</strong>에 찾을 코드를 적습니다(기본값 <code>SKU-102</code>).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>B (Product)</th><th>C (Code)</th><th>D (Unit Price)</th><th>E (Category)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>6</th><td>Laptop Stand</td><td>SKU-101</td><td>$32.00</td><td>Accessories</td></tr>
+              <tr><th>7</th><td>USB-C Hub</td><td>SKU-102</td><td>$45.00</td><td>Electronics</td></tr>
+              <tr><th>8</th><td>Desk Lamp</td><td>SKU-103</td><td>$28.50</td><td>Lighting</td></tr>
+              <tr class="is-match"><th>10</th><td colspan="4">코드 입력 칸 B10 = <strong>SKU-102</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">표 2. Lookup_Guide 시트의 제품 목록 — 찾을 코드(C열)의 왼쪽에 제품명(B열)이 있습니다.</p>
+
+        <p>B10의 코드로 제품명을 가져오는 수식은 아래 한 줄입니다.</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B11</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-ref">$B$6:$B$8</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>인수</th><th>값</th><th>의미</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>lookup_value</code></td><td><code>B10</code> → "SKU-102"</td><td>찾을 코드</td></tr>
+              <tr><td><code>lookup_array</code></td><td><code>$C$6:$C$8</code></td><td>코드가 들어 있는 열</td></tr>
+              <tr><td><code>return_array</code></td><td><code>$B$6:$B$8</code></td><td>가져올 값 — 코드 열의 <strong>왼쪽</strong>에 있는 제품명</td></tr>
+              <tr><td><code>if_not_found</code></td><td><code>"Not found"</code></td><td>코드가 없을 때 표시할 값 (생략하면 #N/A)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">표 3. XLOOKUP의 네 번째 인수까지 — 결과는 <strong>USB-C Hub</strong></p>
+        <p>
+          반환 범위만 바꾸면 같은 검색으로 카테고리(<code>$E$6:$E$8</code> → Electronics)나 단가(<code>$D$6:$D$8</code> → $45.00)도
+          꺼낼 수 있습니다. 욕심을 내면 <code>=XLOOKUP(B10, $C$6:$C$8, $B$6:$E$8, "Not found")</code>처럼
+          반환 범위를 가로 4칸으로 잡아 제품명·코드·단가·카테고리를 한 번에 채울 수도 있습니다.
+        </p>
+
+        <h3>XLOOKUP이 없는 엑셀이라면: INDEX / MATCH</h3>
+        <p>왼쪽 열 조회는 예전부터 INDEX와 MATCH를 조합해서 해결했습니다. 원리는 MATCH가 위치를 찾고, INDEX가 그 위치의 값을 꺼내는 것입니다.</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B14</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(<span class="tok-ref">$B$6:$B$8</span>, <span class="tok-fn">MATCH</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <p>
+          <code>MATCH("SKU-102", $C$6:$C$8, 0)</code>이 <code>2</code>를 반환하고, <code>INDEX($B$6:$B$8, 2)</code>가 두 번째 값인
+          <strong>USB-C Hub</strong>를 가져옵니다. XLOOKUP과 결과는 같지만 인수를 세 개나 다섯 개나 신경 써야 해서, 읽기에는 XLOOKUP이 훨씬 단순합니다.
+        </p>
+
+        <h2 id="multi"><span class="num">5</span>다중 조건 조회 — 지역 + 제품으로 한 번에 찾기</h2>
+        <p>
+          이제 Orders 시트로 돌아와, <strong>지역 = East</strong>이면서 <strong>제품 = USB-C Hub</strong>인 주문의 단가를 찾아 봅시다.
+          찾을 값 자리에 <code>1</code>을 두고, 조건 두 개를 곱한 배열을 찾을 범위로 넘기는 것이 핵심입니다.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · multi-criteria XLOOKUP</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (<span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-str">"East"</span>)<span class="tok-op"> * </span>(<span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-str">"USB-C Hub"</span>), <span class="tok-ref">F2:F10</span>)</code></pre>
+        </div>
+        <p>결과는 <strong>$45.00</strong>. 이 수식이 어떤 순서로 동작하는지 한 단계씩 따라가 보겠습니다.</p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-multi-formula.png"
+               alt="Orders 시트에서 6행(East, USB-C Hub)의 Region·Product 셀이 노란색으로, Unit Price $45.00 셀이 초록색으로 강조되어 있고, 윗줄 수식 입력줄(fx)에 =XLOOKUP(1, (B2:B10=&quot;East&quot;) * (C2:C10=&quot;USB-C Hub&quot;), F2:F10) 수식이 보이는 화면."
+               width="3040" height="1440" loading="lazy">
+          <figcaption>그림 2. 두 조건을 모두 만족하는 첫 행은 6행(ORD-1005) — 반환 범위 F2:F10에서 같은 행의 값 $45.00을 가져옵니다.</figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li><strong>조건1 배열</strong> <code>(B2:B10="East")</code>는 각 행이 East인지 판단해 <code>TRUE</code>/<code>FALSE</code> 9개를 만듭니다.</li>
+          <li><strong>조건2 배열</strong> <code>(C2:C10="USB-C Hub")</code>도 같은 방식으로 두 번째 TRUE/FALSE 배열을 만듭니다.</li>
+          <li><strong>곱하기</strong> — 엑셀은 곱셈에서 TRUE를 1, FALSE를 0으로 계산하므로, 두 조건이 모두 참인 행만 <code>1 × 1 = 1</code>이 됩니다.</li>
+          <li><strong>1 찾기</strong> — XLOOKUP이 찾을 값 <code>1</code>을 이 배열에서 찾으면, 조건이 모두 맞는 <em>첫 번째</em> 행(6행)이 잡힙니다.</li>
+          <li><strong>결과 반환</strong> — 같은 행을 반환 범위 <code>F2:F10</code>에서 읽어 <code>$45.00</code>을 돌려줍니다.</li>
+        </ol>
+
+        <p>실제로 계산되는 1/0 배열을 표로 보면 이렇습니다.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>행</th><th>Region (B)</th><th>Product (C)</th><th>B="East"</th><th>C="USB-C Hub"</th><th>곱한 값</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>2</th><td>West</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>3</th><td>West</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>4</th><td>West</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>5</th><td>East</td><td>Laptop Stand</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr class="is-match"><th>6</th><td>East</td><td>USB-C Hub</td><td>1</td><td>1</td><td><strong>1 ← 첫 일치</strong></td></tr>
+              <tr><th>7</th><td>East</td><td>Desk Lamp</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr><th>8</th><td>North</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>9</th><td>North</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>10</th><td>North</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">표 4. 조건 두 개를 곱하면 두 조건을 모두 만족하는 6행만 1이 됩니다.</p>
+
+        <p>
+          반환 범위만 바꾸면 같은 수식으로 그 주문의 다른 정보도 꺼낼 수 있습니다. 반환 범위를 <code>A2:A10</code>으로 바꾸면 주문번호
+          <strong>ORD-1005</strong>, <code>E2:E10</code>이면 수량 <strong>2</strong>, <code>G2:G10</code>이면 주문 합계 <strong>$90.00</strong>입니다.
+          <strong>다른 시트를 참조할 때는</strong> 시트 이름을 붙여 <code>Orders!B2:B10</code>처럼 씁니다.
+        </p>
+        <p>다운로드한 워크북의 Lookup_Guide 시트에서는 "East"와 "USB-C Hub"를 직접 쓰지 않고, 노란 입력 칸 <code>B18</code>과 <code>B19</code>를 참조하도록 해 두었습니다. 값을 바꾸면 결과가 자동으로 바뀝니다.</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Lookup_Guide!B21 · 입력 셀을 참조하는 버전</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+
+        <h2 id="compat"><span class="num">6</span>XLOOKUP이 없는 환경 — INDEX / MATCH 호환 수식</h2>
+        <p>
+          XLOOKUP은 Excel 2021과 Microsoft 365(Excel 365), Google Sheets, LibreOffice Calc 24.8 이상에서 동작합니다.
+          회사에서 아직 Excel 2019 이하를 쓴다면 같은 조건 배열을 MATCH에 넘기는 INDEX/MATCH 조합을 쓰면 됩니다.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 2019 or earlier · array formula</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-fn">MATCH</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <ul>
+          <li><strong>Excel 2019 이하</strong>에서는 수식을 입력한 뒤 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>로 배열 수식으로 확정해야 합니다(수식이 <code>{ }</code>로 감싸집니다).</li>
+          <li><strong>Excel 365·2021, Google Sheets</strong>에서는 배열을 알아서 다루므로 그냥 <kbd>Enter</kbd>만 누르면 됩니다.</li>
+        </ul>
+        <div class="callout callout--amber">
+          <span class="badge">주의</span>
+          <div>Google Sheets는 2022년부터 XLOOKUP을 지원하므로, 해외 협업 시트에서도 대부분 그대로 쓸 수 있습니다. 다만 구글 시트의 <code>FILTER</code>는 배열을 그대로 밀어내는(스필) 방식이라 결과 칸 아래가 비어 있어야 합니다.</div>
+        </div>
+
+        <h2 id="tips"><span class="num">7</span>실전 팁 &amp; 자주 하는 실수</h2>
+        <h3>① 조건은 괄호로 묶고 곱하기(*)로 연결</h3>
+        <p>
+          <code>AND(...)</code>는 배열 계산에서 조건별 결과가 아니라 TRUE/FALSE 하나만 돌려줘 다중 조건이 되지 않습니다.
+          조건마다 괄호를 치고 <code>*</code>로 곱하세요. 조건이 세 개면 곱하기만 하나 더 붙이면 됩니다 —
+          <code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code>.
+        </p>
+        <h3>② 범위는 절대참조($)로 고정</h3>
+        <p>수식을 아래로 복사할 때 <code>B2:B10</code>이 <code>B3:B11</code>로 밀리지 않도록 <code>$B$2:$B$10</code>처럼 <code>$</code>를 붙입니다.</p>
+        <h3>③ 찾을 값은 항상 1</h3>
+        <p>조건 배열의 결과는 1과 0뿐이므로, 찾을 값 자리에는 <code>1</code>이 들어갑니다. 흔히 보이는 실수는 <code>0</code>을 넣거나 조건식을 찾을 범위 자리에만 쓰고 반환 범위를 빼먹는 것입니다.</p>
+        <h3>④ 일치하는 행이 여러 개일 때</h3>
+        <ul>
+          <li><strong>첫 번째</strong> 일치 — XLOOKUP의 기본 동작(<code>search_mode</code> 생략 시 위에서 아래로).</li>
+          <li><strong>마지막</strong> 일치 — 6번째 인수 <code>search_mode</code>에 <code>-1</code>: <code>=XLOOKUP(1, (B2:B10="East")*(C2:C10="Desk Lamp"), F2:F10, "Not found", 0, -1)</code>.</li>
+          <li><strong>모두 나열</strong> — <code>=FILTER(A2:G10, (B2:B10="East")*(C2:C10="USB-C Hub"))</code>.</li>
+          <li><strong>조건에 맞는 값 합계</strong> — <code>=SUMPRODUCT((B2:B10="East")*(C2:C10="USB-C Hub")*G2:G10)</code>.</li>
+        </ul>
+        <h3>⑤ 정렬은 신경 쓰지 않아도 됩니다</h3>
+        <p>XLOOKUP은 기본이 정확 일치(<code>match_mode</code> 0)이고 배열을 순서대로 훑기 때문에, Orders 시트의 행을 어떤 순서로 다시 정렬해도 결과가 바뀌지 않습니다.</p>
+
+        <h2 id="download"><span class="num">8</span>예제 워크북에 들어 있는 것</h2>
+        <ul class="dl-list">
+          <li><strong>Orders</strong> — 9건 샘플 주문, <code>=E2*F2</code> 합계, <code>SUM</code>으로 만든 TOTAL 행, 자동 필터와 틀 고정.</li>
+          <li><strong>Lookup_Guide</strong> — 노란 입력 칸 <code>B10</code>·<code>B18</code>·<code>B19</code>에 값을 바꾸면 결과가 자동으로 갱신되는 XLOOKUP 예제, INDEX/MATCH 호환 수식, 드롭다운 목록.</li>
+          <li>수식은 파일을 열 때 자동으로 다시 계산되도록 설정되어 있어, 내려받자마자 결과가 채워집니다.</li>
+        </ul>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel 워크북 · 8 KB · 시트 2개 (Orders, Lookup_Guide) · 수식 포함</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> 예제 워크북 내려받기
+            </a>
+          </div>
+        </div>
+
+        <h2 id="faq">자주 묻는 질문</h2>
+        <div class="faq">
+          <details>
+            <summary>XLOOKUP은 Excel 2019에서도 쓸 수 있나요?</summary>
+            <div class="faq-body">아니요. XLOOKUP은 Excel 2021과 Microsoft 365(Excel 365)부터 지원됩니다. Excel 2019 이하에서는 이 글의 INDEX/MATCH 배열 수식으로 같은 결과를 낼 수 있습니다.</div>
+          </details>
+          <details>
+            <summary>Google Sheets에서도 똑같이 동작하나요?</summary>
+            <div class="faq-body">네. Google Sheets는 XLOOKUP과 FILTER를 모두 지원하며, 배열 수식에 Ctrl+Shift+Enter가 필요 없습니다. 시트 간 참조 표기도 엑셀과 같은 <code>Orders!B2:B10</code> 형식입니다.</div>
+          </details>
+          <details>
+            <summary>조건이 세 개면 어떻게 하나요?</summary>
+            <div class="faq-body">곱하기를 하나 더 붙이면 됩니다. <code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code>처럼 조건 비교식을 계속 곱하고, 찾을 값은 그대로 <code>1</code>을 둡니다.</div>
+          </details>
+          <details>
+            <summary>왜 찾을 값이 숫자 1인가요?</summary>
+            <div class="faq-body">조건 비교식끼리 곱한 배열은 TRUE를 1, FALSE를 0으로 계산하므로, 조건이 모두 맞는 행만 1이 됩니다. XLOOKUP에게 "1이 있는 첫 행"을 찾으라고 지시하는 것입니다.</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>다음 시트에서도 이대로 써 보세요</h2>
+          <p>예제 워크북을 내려받아 B18·B19의 값만 바꿔 보면 다중 조건 조회가 손에 익습니다.</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>⬇ 워크북 받기</a>
+      </div>
+
+      <nav class="article-nav" aria-label="다른 언어로 읽기">
+        <span>다른 언어로 읽기:</span>
+        <span>
+          <a href="/sheetlab/en/posts/xlookup-multi-criteria.html" hreflang="en" lang="en">English</a> ·
+          <a href="/sheetlab/ja/posts/xlookup-multi-criteria.html" hreflang="ja" lang="ja">日本語</a> ·
+          <a href="/sheetlab/ko/">한국어 글 목록</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/ko/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>실무에서 바로 쓰는 엑셀·구글 시트 가이드와 무료 템플릿을 정리합니다.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/en/">English</a>
+        <a href="/sheetlab/ja/">日本語</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub 저장소</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

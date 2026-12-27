@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide | SheetLab</title>
+  <meta name="description" content="Look up values to the left of your search column and match on multiple criteria with XLOOKUP. Follow a sample sales-order workbook, grab the free .xlsx and learn the INDEX/MATCH fallback.">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide">
+  <meta property="og:description" content="Left lookups, multi-criteria matching and the INDEX/MATCH fallback — with a free sample sales-order workbook.">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+  <meta property="og:image:width" content="3040">
+  <meta property="og:image:height" content="1440">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:modified_time" content="2026-12-27">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide">
+  <meta name="twitter:description" content="Look up to the left and match on several conditions at once — XLOOKUP, explained with a real worksheet.">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "XLOOKUP for Multiple Criteria & Left Lookups: The Complete Guide",
+    "description": "How to use XLOOKUP for left lookups and multiple-criteria lookups, plus the INDEX/MATCH fallback and a free sample workbook.",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png",
+    "datePublished": "2026-12-27",
+    "dateModified": "2026-12-27",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does XLOOKUP work in Excel 2019?",
+        "acceptedAnswer": {"@type": "Answer", "text": "No. XLOOKUP is available in Excel 2021, Microsoft 365 and newer, plus Google Sheets and LibreOffice Calc 24.8+. In Excel 2019 or earlier, use the INDEX/MATCH array formula shown in this guide."}
+      },
+      {
+        "@type": "Question",
+        "name": "Does the same formula work in Google Sheets?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Yes. Google Sheets supports XLOOKUP and FILTER, and array formulas do not need Ctrl+Shift+Enter. Sheet references use the same Orders!B2:B10 notation."}
+      },
+      {
+        "@type": "Question",
+        "name": "How do I add a third condition?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Multiply one more comparison: (B2:B10=\"East\")*(C2:C10=\"USB-C Hub\")*(D2:D10=\"Online\"). Keep the lookup value as 1."}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/en/" aria-label="SheetLab English home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">EN</span>
+      </a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="/sheetlab/ko/posts/xlookup-multi-criteria.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/xlookup-multi-criteria.html" hreflang="en" lang="en" aria-current="page">English</a>
+        <a href="/sheetlab/ja/posts/xlookup-multi-criteria.html" hreflang="ja" lang="ja">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/en/">English</a></li>
+          <li aria-current="page">XLOOKUP multiple criteria &amp; left lookups</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · XLOOKUP</span>
+        <h1>XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide</h1>
+        <p class="lede">
+          VLOOKUP can only look to the right and only match one condition. XLOOKUP removes both limits. Follow along with a real
+          sales-order worksheet to learn <strong>left lookups</strong> and <strong>multi-criteria matching</strong>, then download the
+          ready-to-use workbook.
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2026-12-27">December 27, 2026</time></span>
+          <span>8 min read</span>
+          <span>Excel 365 · Excel 2021 · Google Sheets</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          Sooner or later every spreadsheet user hits the same two walls. "I need the value on the left of the column I'm searching,"
+          and "I need the row where the region <em>and</em> the product match at the same time." Classic VLOOKUP can't do either in one
+          step, so people rearrange columns or sneak in a helper column and hope nobody notices.
+        </p>
+        <p>
+          <strong>XLOOKUP</strong> handles both with a single function. In this guide we'll walk through a left lookup and a
+          multiple-criteria lookup on a sample order sheet, then cover the INDEX/MATCH alternative for older Excel versions.
+        </p>
+
+        <div class="callout">
+          <span class="badge">TL;DR</span>
+          <div>
+            <p><strong>Left lookup</strong> — <code>=XLOOKUP(value, lookup_array, return_array)</code>: point the return array anywhere.</p>
+            <p><strong>Multi-criteria</strong> — <code>=XLOOKUP(1, (criteria1)*(criteria2), return_array)</code>: finds the first row where every condition is TRUE.</p>
+          </div>
+        </div>
+
+        <h2 id="why"><span class="num">1</span>Two moments where VLOOKUP gives up</h2>
+        <p>
+          <code>VLOOKUP(value, range, col_index, FALSE)</code> searches the first column of a range and returns a value counted from
+          the top column going right. That design breaks in two places.
+        </p>
+        <ul>
+          <li>
+            <strong>It cannot return a value to the left.</strong> If you look up a product code but the product name sits in a column
+            to the left of the code, the column index can't be negative. You'd have to move columns or fall back to INDEX/MATCH.
+          </li>
+          <li>
+            <strong>It matches one condition only.</strong> To find the row where Region = East <em>and</em> Product = USB-C Hub, you'd
+            build a helper column with something like <code>=B2&amp;"|"&amp;C2</code> and look that concatenated key up. Every extra
+            condition adds another helper column and another formula to maintain.
+          </li>
+        </ul>
+
+        <h2 id="compare"><span class="num">2</span>VLOOKUP vs XLOOKUP at a glance</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>VLOOKUP</th><th>XLOOKUP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Look up to the left</td><td class="no">No — returns to the right only</td><td class="yes">Yes — return array can be anywhere</td></tr>
+              <tr><td>Multiple criteria</td><td class="no">No — needs a helper column</td><td class="yes">Yes — <code>(criteria1)*(criteria2)</code></td></tr>
+              <tr><td>Column index counting</td><td>Manual; breaks when columns are inserted</td><td>Not needed — you pass a return range</td></tr>
+              <tr><td>Sorting</td><td>Required for approximate match</td><td>Not required</td></tr>
+              <tr><td>Value not found</td><td><code>#N/A</code> error</td><td>4th argument sets a fallback value</td></tr>
+              <tr><td>Return a whole row</td><td>No</td><td>Yes (range return spills into several columns)</td></tr>
+              <tr><td>Availability</td><td>Every Excel version</td><td>Excel 2021 · Microsoft 365 · Google Sheets</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 1. VLOOKUP vs XLOOKUP</p>
+
+        <h2 id="workbook"><span class="num">3</span>The sample workbook: the Orders sheet</h2>
+        <p>
+          Every example in this article can be practised in a single workbook. The <strong>Orders</strong> sheet holds nine sample orders
+          in columns A–G (<code>Order ID</code>, <code>Region</code>, <code>Product</code>, <code>Channel</code>, <code>Qty</code>,
+          <code>Unit Price</code>, <code>Total</code>). Three regions (West, East, North) are paired with three products
+          (Laptop Stand, USB-C Hub, Desk Lamp) so that each region–product combination appears exactly once — any criteria pair finds
+          a single row.
+        </p>
+        <p>
+          Column G fills <code>=E2*F2</code> down the table, and row 12's <strong>TOTAL</strong> uses <code>=SUM(E2:E10)</code> and
+          <code>=SUM(G2:G10)</code>. All data is English text and numbers only, so the file behaves the same in any Excel language or
+          locale.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-orders-sheet.png"
+               alt="The Orders sheet: nine orders in columns A to G, with cell G2 selected and the formula =E2*F2 shown in the formula bar."
+               width="2280" height="1400" loading="lazy">
+          <figcaption>Figure 1. The Orders sheet — with G2 selected, the formula bar (fx) shows <code>=E2*F2</code>. Row 12 TOTAL is a SUM formula.</figcaption>
+        </figure>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel workbook · 8 KB · 2 sheets (Orders, Lookup_Guide) · formulas included</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> Download the workbook
+            </a>
+          </div>
+        </div>
+
+        <h2 id="left-lookup"><span class="num">4</span>Looking up to the left — get the product from its code</h2>
+        <p>
+          The first exercise on the <strong>Lookup_Guide</strong> sheet is a product list. B6:B8 holds product names, C6:C8 holds codes
+          (SKU-101, SKU-102, SKU-103), D6:D8 holds unit prices and E6:E8 holds categories. The yellow input cell <strong>B10</strong> is
+          where you type the code to look up (default <code>SKU-102</code>).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>B (Product)</th><th>C (Code)</th><th>D (Unit Price)</th><th>E (Category)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>6</th><td>Laptop Stand</td><td>SKU-101</td><td>$32.00</td><td>Accessories</td></tr>
+              <tr><th>7</th><td>USB-C Hub</td><td>SKU-102</td><td>$45.00</td><td>Electronics</td></tr>
+              <tr><th>8</th><td>Desk Lamp</td><td>SKU-103</td><td>$28.50</td><td>Lighting</td></tr>
+              <tr class="is-match"><th>10</th><td colspan="4">Input cell B10 = <strong>SKU-102</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 2. Product list on Lookup_Guide — the product name (column B) sits to the left of the code (column C).</p>
+
+        <p>One line returns the product name for the code in B10:</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B11</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-ref">$B$6:$B$8</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Argument</th><th>Value</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>lookup_value</code></td><td><code>B10</code> → "SKU-102"</td><td>The code to search for</td></tr>
+              <tr><td><code>lookup_array</code></td><td><code>$C$6:$C$8</code></td><td>The column that holds the codes</td></tr>
+              <tr><td><code>return_array</code></td><td><code>$B$6:$B$8</code></td><td>What to return — the product name, to the <strong>left</strong> of the code</td></tr>
+              <tr><td><code>if_not_found</code></td><td><code>"Not found"</code></td><td>What to show when the code is missing (omit it and you get #N/A)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 3. All the way to XLOOKUP's fourth argument — the result is <strong>USB-C Hub</strong></p>
+        <p>
+          Swap the return array and the same lookup fetches the category (<code>$E$6:$E$8</code> → Electronics) or the price
+          (<code>$D$6:$D$8</code> → $45.00). If you want everything at once, widen the return array to four columns:
+          <code>=XLOOKUP(B10, $C$6:$C$8, $B$6:$E$8, "Not found")</code> spills product, code, price and category together.
+        </p>
+
+        <h3>No XLOOKUP in your Excel? Use INDEX / MATCH</h3>
+        <p>Left lookups were solved with INDEX and MATCH long before XLOOKUP existed. MATCH finds the position, INDEX reads the value at that position.</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B14</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(<span class="tok-ref">$B$6:$B$8</span>, <span class="tok-fn">MATCH</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <p>
+          <code>MATCH("SKU-102", $C$6:$C$8, 0)</code> returns <code>2</code>, and <code>INDEX($B$6:$B$8, 2)</code> returns the second item,
+          <strong>USB-C Hub</strong>. Same answer as XLOOKUP, but with more arguments to keep straight.
+        </p>
+
+        <h2 id="multi"><span class="num">5</span>Multiple criteria — Region + Product in one lookup</h2>
+        <p>
+          Back on the Orders sheet: find the unit price of the order where <strong>Region = East</strong> and
+          <strong>Product = USB-C Hub</strong>. The trick is to pass <code>1</code> as the lookup value and hand XLOOKUP an array created
+          by multiplying the two condition arrays.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · multi-criteria XLOOKUP</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (<span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-str">"East"</span>)<span class="tok-op"> * </span>(<span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-str">"USB-C Hub"</span>), <span class="tok-ref">F2:F10</span>)</code></pre>
+        </div>
+        <p>The result is <strong>$45.00</strong>. Here is how that formula gets there, step by step.</p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-multi-formula.png"
+               alt="Orders sheet with row 6 (East, USB-C Hub) highlighted in amber for the Region and Product cells and in green for the Unit Price $45.00 cell; the formula bar shows =XLOOKUP(1, (B2:B10=&quot;East&quot;) * (C2:C10=&quot;USB-C Hub&quot;), F2:F10)."
+               width="3040" height="1440" loading="lazy">
+          <figcaption>Figure 2. The first row matching both conditions is row 6 (ORD-1005) — XLOOKUP returns $45.00 from the same row of F2:F10.</figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li><strong>First condition array</strong> — <code>(B2:B10="East")</code> tests each row and produces nine TRUE/FALSE values.</li>
+          <li><strong>Second condition array</strong> — <code>(C2:C10="USB-C Hub")</code> produces a second TRUE/FALSE array the same way.</li>
+          <li><strong>Multiply</strong> — in a multiplication Excel treats TRUE as 1 and FALSE as 0, so only rows where both conditions hold give <code>1 × 1 = 1</code>.</li>
+          <li><strong>Find 1</strong> — XLOOKUP searches that array for <code>1</code> and lands on the <em>first</em> row where every condition is TRUE (row 6).</li>
+          <li><strong>Return</strong> — it reads the same row from the return array <code>F2:F10</code> and hands back <code>$45.00</code>.</li>
+        </ol>
+
+        <p>Here is what the resulting 1/0 array actually looks like.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Row</th><th>Region (B)</th><th>Product (C)</th><th>B="East"</th><th>C="USB-C Hub"</th><th>B × C</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>2</th><td>West</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>3</th><td>West</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>4</th><td>West</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>5</th><td>East</td><td>Laptop Stand</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr class="is-match"><th>6</th><td>East</td><td>USB-C Hub</td><td>1</td><td>1</td><td><strong>1 ← first match</strong></td></tr>
+              <tr><th>7</th><td>East</td><td>Desk Lamp</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr><th>8</th><td>North</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>9</th><td>North</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>10</th><td>North</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 4. Multiplying two conditions yields 1 only on row 6, where both are TRUE.</p>
+
+        <p>
+          Change the return array to pull other fields of the same order: <code>A2:A10</code> gives the order ID
+          <strong>ORD-1005</strong>, <code>E2:E10</code> gives the quantity <strong>2</strong>, and <code>G2:G10</code> gives the order
+          total <strong>$90.00</strong>. To reference another sheet, prefix the range with the sheet name — <code>Orders!B2:B10</code>.
+        </p>
+        <p>In the downloadable workbook, the Lookup_Guide sheet points at the yellow input cells <code>B18</code> and <code>B19</code> instead of hard-coding "East" and "USB-C Hub", so the answers update as you type.</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Lookup_Guide!B21 · driven by input cells</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+
+        <h2 id="compat"><span class="num">6</span>Official compatibility path — the INDEX / MATCH fallback</h2>
+        <p>
+          XLOOKUP ships with Excel 2021 and Microsoft 365 (Excel 365), Google Sheets and LibreOffice Calc 24.8+. If you're still on
+          Excel 2019 or earlier, feed the same condition array to MATCH and wrap it in INDEX.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 2019 or earlier · array formula</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-fn">MATCH</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <ul>
+          <li><strong>Excel 2019 and earlier:</strong> confirm the formula with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> so it is stored as an array formula (Excel wraps it in <code>{ }</code>).</li>
+          <li><strong>Excel 365, Excel 2021 and Google Sheets:</strong> dynamic arrays are native — a plain <kbd>Enter</kbd> is enough.</li>
+        </ul>
+        <div class="callout callout--amber">
+          <span class="badge">Note</span>
+          <div>Google Sheets has supported XLOOKUP since 2022, so shared sheets usually run the same formula unchanged. Remember that its <code>FILTER</code> spills results downward — leave the cells below empty.</div>
+        </div>
+
+        <h2 id="tips"><span class="num">7</span>Field tips &amp; common mistakes</h2>
+        <h3>1. Wrap each condition in parentheses and join them with *</h3>
+        <p>
+          <code>AND(...)</code> collapses to a single TRUE/FALSE instead of an array, so it can't drive a multi-criteria lookup.
+          Parenthesise every comparison and multiply them. A third condition is just one more factor —
+          <code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code>.
+        </p>
+        <h3>2. Anchor ranges with $</h3>
+        <p>Write <code>$B$2:$B$10</code> so copying the formula down doesn't shift the range to B3:B11.</p>
+        <h3>3. The lookup value is always 1</h3>
+        <p>The condition array only contains 1s and 0s, so the lookup value is <code>1</code>. The classic slip is typing <code>0</code>, or writing the conditions but forgetting the return array.</p>
+        <h3>4. When more than one row matches</h3>
+        <ul>
+          <li><strong>First match</strong> — XLOOKUP's default (<code>search_mode</code> omitted searches top to bottom).</li>
+          <li><strong>Last match</strong> — set the 6th argument <code>search_mode</code> to <code>-1</code>: <code>=XLOOKUP(1, (B2:B10="East")*(C2:C10="Desk Lamp"), F2:F10, "Not found", 0, -1)</code>.</li>
+          <li><strong>List them all</strong> — <code>=FILTER(A2:G10, (B2:B10="East")*(C2:C10="USB-C Hub"))</code>.</li>
+          <li><strong>Sum matching values</strong> — <code>=SUMPRODUCT((B2:B10="East")*(C2:C10="USB-C Hub")*G2:G10)</code>.</li>
+        </ul>
+        <h3>5. Sorting doesn't matter</h3>
+        <p>XLOOKUP defaults to exact match (<code>match_mode</code> 0) and scans the array in order, so you can re-sort the Orders sheet any way you like without changing the result.</p>
+
+        <h2 id="download"><span class="num">8</span>What's inside the workbook</h2>
+        <ul class="dl-list">
+          <li><strong>Orders</strong> — nine sample orders, <code>=E2*F2</code> totals, a TOTAL row built with <code>SUM</code>, autofilter and frozen header.</li>
+          <li><strong>Lookup_Guide</strong> — XLOOKUP examples driven by the yellow input cells <code>B10</code>, <code>B18</code> and <code>B19</code>, INDEX/MATCH equivalents, and drop-down lists.</li>
+          <li>Formulas are flagged to recalculate when the file opens, so results are filled in the moment you download it.</li>
+        </ul>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel workbook · 8 KB · 2 sheets (Orders, Lookup_Guide) · formulas included</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> Download the workbook
+            </a>
+          </div>
+        </div>
+
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Does XLOOKUP work in Excel 2019?</summary>
+            <div class="faq-body">No. XLOOKUP is available in Excel 2021, Microsoft 365 (Excel 365), Google Sheets and LibreOffice Calc 24.8+. In Excel 2019 or earlier, use the INDEX/MATCH array formula from this guide.</div>
+          </details>
+          <details>
+            <summary>Does the same formula work in Google Sheets?</summary>
+            <div class="faq-body">Yes. Google Sheets supports XLOOKUP and FILTER, and array formulas don't need Ctrl+Shift+Enter. Cross-sheet references use the same <code>Orders!B2:B10</code> syntax.</div>
+          </details>
+          <details>
+            <summary>How do I add a third condition?</summary>
+            <div class="faq-body">Multiply one more comparison — <code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code> — and keep the lookup value as <code>1</code>.</div>
+          </details>
+          <details>
+            <summary>Why is the lookup value the number 1?</summary>
+            <div class="faq-body">Multiplying TRUE/FALSE comparisons produces an array of 1s and 0s, where a row is 1 only if every condition is TRUE. XLOOKUP is simply being told to find the first row that contains a 1.</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>Try it on your own sheet</h2>
+          <p>Download the workbook and change the values in B18 and B19 — multi-criteria lookups sink in fast when you play with them.</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>⬇ Get the workbook</a>
+      </div>
+
+      <nav class="article-nav" aria-label="Read in another language">
+        <span>Read in another language:</span>
+        <span>
+          <a href="/sheetlab/ko/posts/xlookup-multi-criteria.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/ja/posts/xlookup-multi-criteria.html" hreflang="ja" lang="ja">日本語</a> ·
+          <a href="/sheetlab/en/">All English guides</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/en/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>Practical Excel &amp; Google Sheets guides with free, ready-to-use templates.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/ja/">日本語</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub repository</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

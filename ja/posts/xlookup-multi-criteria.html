@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】 | SheetLab</title>
+  <meta name="description" content="VLOOKUP では手が届かなかった「左側の列の参照」と「複数条件の検索」を XLOOKUP で解決。注文表のサンプルで手順を追い、無料の練習用ワークブック（.xlsx）と INDEX/MATCH の互換数式も紹介します。">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/xlookup-multi-criteria.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】">
+  <meta property="og:description" content="左側の列の参照、複数条件の検索、INDEX/MATCH の互換数式まで — サンプルワークブックと一緒に解説。">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+  <meta property="og:image:width" content="3040">
+  <meta property="og:image:height" content="1440">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:modified_time" content="2026-12-27">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】">
+  <meta name="twitter:description" content="VLOOKUP の限界を超える XLOOKUP の使い方を、注文表のサンプルで。">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】",
+    "description": "XLOOKUP で左側の列を参照する方法と複数条件で検索する方法、INDEX/MATCH の互換数式、無料の練習用ワークブックについて解説します。",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png",
+    "datePublished": "2026-12-27",
+    "dateModified": "2026-12-27",
+    "inLanguage": "ja",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/ja/posts/xlookup-multi-criteria.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "XLOOKUP は Excel 2019 でも使えますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "いいえ。XLOOKUP は Excel 2021、Microsoft 365（Excel 365）、Google スプレッドシート、LibreOffice Calc 24.8 以降で利用できます。Excel 2019 以前では、この記事で紹介する INDEX/MATCH の配列数式をお使いください。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Google スプレッドシートでも同じ数式が動きますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "はい。Google スプレッドシートは XLOOKUP と FILTER に対応しており、配列数式に Ctrl+Shift+Enter は不要です。シート間の参照も Orders!B2:B10 の書き方で同じです。"}
+      },
+      {
+        "@type": "Question",
+        "name": "条件が 3 つになったらどうすればいいですか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "掛け算をもう 1 つ足すだけです。(B2:B10=\"East\")*(C2:C10=\"USB-C Hub\")*(D2:D10=\"Online\") のように比較式を掛け続け、検索値は 1 のままで構いません。"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/ja/" aria-label="SheetLab 日本語ホーム">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">JA</span>
+      </a>
+      <nav class="lang-switch" aria-label="言語">
+        <a href="/sheetlab/ko/posts/xlookup-multi-criteria.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/xlookup-multi-criteria.html" hreflang="en" lang="en">English</a>
+        <a href="/sheetlab/ja/posts/xlookup-multi-criteria.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="パンくずリスト">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/ja/">日本語</a></li>
+          <li aria-current="page">XLOOKUP 複数条件・左側の列の参照</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · XLOOKUP</span>
+        <h1>Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】</h1>
+        <p class="lede">
+          VLOOKUP は検索する列より左の値を取り出せず、条件も 1 つしか指定できません。XLOOKUP はその両方の壁を取り払います。
+          実際の注文表サンプルで <strong>左側の列の参照</strong>と <strong>地域＋商品の複数条件検索</strong> をたどり、
+          そのまま使える練習用ワークブックもダウンロードしてください。
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2026-12-27">2026年12月27日</time></span>
+          <span>読了目安 8 分</span>
+          <span>Excel 365 · Excel 2021 · Google スプレッドシート</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          Excel を使い続けていると、誰もが一度は同じ壁にぶつかります。「検索する列より左の値を取り出したい」、
+          そして「地域と商品、2 つの条件が同時に一致する行を探したい」。VLOOKUP ではどちらも一発では解決できず、列の並べ替えや、
+          こっそり追加した作業列でしのぐしかありませんでした。
+        </p>
+        <p>
+          <strong>XLOOKUP</strong> なら、この 2 つの問題を関数 1 つで片付けられます。この記事ではサンプルの注文表を使って、
+          左側の列の参照と複数条件の検索を順番に見ていき、最後に XLOOKUP がない旧バージョンの Excel 向けの INDEX/MATCH 互換数式も整理します。
+        </p>
+
+        <div class="callout">
+          <span class="badge">要点</span>
+          <div>
+            <p><strong>左側の列の参照</strong> — <code>=XLOOKUP(検索値, 検索範囲, 返却範囲)</code>：返却範囲はどの列でも指定できます。</p>
+            <p><strong>複数条件の検索</strong> — <code>=XLOOKUP(1, (条件1)*(条件2), 返却範囲)</code>：すべての条件を満たす最初の行を返します。</p>
+          </div>
+        </div>
+
+        <h2 id="why"><span class="num">1</span>VLOOKUP がつまずく 2 つの場面</h2>
+        <p>
+          <code>VLOOKUP(検索値, 範囲, 列番号, FALSE)</code> は範囲の 1 列目で値を探し、その列から右へ数えた位置の値を返します。
+          その仕組みが、次の 2 か所で破綻します。
+        </p>
+        <ul>
+          <li>
+            <strong>左側の列は返せません。</strong> 商品コードから商品名を引きたいのに、商品名の列がコードの列より左にある場合、
+            列番号にマイナスは書けません。列の順番を入れ替えるか、INDEX/MATCH で回避するしかありませんでした。
+          </li>
+          <li>
+            <strong>条件は 1 つだけです。</strong> 「地域 = East かつ 商品 = USB-C Hub」の行を探すには、
+            <code>=B2&amp;"|"&amp;C2</code> のような作業列（キー列）を追加して 2 つの条件を連結し、その列で VLOOKUP をかける必要があります。
+            条件が増えるたびに作業列と数式も増えていきます。
+          </li>
+        </ul>
+
+        <h2 id="compare"><span class="num">2</span>VLOOKUP と XLOOKUP の比較</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>項目</th><th>VLOOKUP</th><th>XLOOKUP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>左側の列の参照</td><td class="no">不可（右方向のみ）</td><td class="yes">可 — 返却範囲を自由に指定</td></tr>
+              <tr><td>複数条件</td><td class="no">不可（作業列が必要）</td><td class="yes">可 — <code>(条件1)*(条件2)</code></td></tr>
+              <tr><td>列番号の数え上げ</td><td>手作業で必要、列を挿入すると壊れる</td><td>不要 — 返却範囲を渡すだけ</td></tr>
+              <tr><td>並べ替え</td><td>近似一致では必須</td><td>不要</td></tr>
+              <tr><td>見つからないとき</td><td><code>#N/A</code> エラー</td><td>4 番目の引数で代替値を指定</td></tr>
+              <tr><td>行まるごとを返す</td><td>不可</td><td>可（範囲を返すと複数列にスピル）</td></tr>
+              <tr><td>利用できるバージョン</td><td>すべての Excel</td><td>Excel 2021 · Microsoft 365 · Google スプレッドシート</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 1. VLOOKUP と XLOOKUP の比較</p>
+
+        <h2 id="workbook"><span class="num">3</span>サンプルワークブック：Orders シート</h2>
+        <p>
+          この記事の例はすべて 1 つのワークブックで練習できます。<strong>Orders</strong> シートには 9 件のサンプル注文が
+          A〜G 列（<code>Order ID</code>、<code>Region</code>、<code>Product</code>、<code>Channel</code>、<code>Qty</code>、
+          <code>Unit Price</code>、<code>Total</code>）に入っています。3 つの地域（West・East・North）と 3 つの商品
+          （Laptop Stand・USB-C Hub・Desk Lamp）の組み合わせが 1 回ずつしか現れないようにしてあるので、どの条件の組み合わせでも結果は 1 行に定まります。
+        </p>
+        <p>
+          G 列には <code>=E2*F2</code> が下までコピーされ、12 行目の <strong>TOTAL</strong> は <code>=SUM(E2:E10)</code> と
+          <code>=SUM(G2:G10)</code> で計算しています。データは英数字だけなので、Excel の言語や地域設定に関係なくそのまま動きます。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-orders-sheet.png"
+               alt="Orders シート：A〜G 列に 9 件の注文が並び、G2 セルを選択して数式バーに =E2*F2 が表示されている Excel 画面。"
+               width="2280" height="1400" loading="lazy">
+          <figcaption>図 1. Orders シート — G2 セルを選択すると数式バー（fx）に <code>=E2*F2</code> が表示されます。12 行目の TOTAL は SUM 数式です。</figcaption>
+        </figure>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 8 KB · シート 2 枚（Orders, Lookup_Guide）· 数式入り</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="left-lookup"><span class="num">4</span>左側の列を参照する — コードから商品名を引く</h2>
+        <p>
+          <strong>Lookup_Guide</strong> シートの最初の練習は商品リストです。B6:B8 に商品名、C6:C8 にコード（SKU-101・SKU-102・SKU-103）、
+          D6:D8 に単価、E6:E8 にカテゴリが入っています。黄色い入力セル <strong>B10</strong> に探したいコードを入力します（初期値は <code>SKU-102</code>）。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th>B (Product)</th><th>C (Code)</th><th>D (Unit Price)</th><th>E (Category)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>6</th><td>Laptop Stand</td><td>SKU-101</td><td>$32.00</td><td>Accessories</td></tr>
+              <tr><th>7</th><td>USB-C Hub</td><td>SKU-102</td><td>$45.00</td><td>Electronics</td></tr>
+              <tr><th>8</th><td>Desk Lamp</td><td>SKU-103</td><td>$28.50</td><td>Lighting</td></tr>
+              <tr class="is-match"><th>10</th><td colspan="4">入力セル B10 = <strong>SKU-102</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 2. Lookup_Guide の商品リスト — 商品名（B 列）はコード（C 列）の左側にあります。</p>
+
+        <p>B10 のコードから商品名を取得する数式は、次の 1 行です。</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B11</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-ref">$B$6:$B$8</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>引数</th><th>値</th><th>意味</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>lookup_value</code></td><td><code>B10</code> → "SKU-102"</td><td>探すコード</td></tr>
+              <tr><td><code>lookup_array</code></td><td><code>$C$6:$C$8</code></td><td>コードが入っている列</td></tr>
+              <tr><td><code>return_array</code></td><td><code>$B$6:$B$8</code></td><td>返す値 — コードの列の<strong>左側</strong>にある商品名</td></tr>
+              <tr><td><code>if_not_found</code></td><td><code>"Not found"</code></td><td>コードがないときに表示する値（省略すると #N/A）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 3. XLOOKUP の 4 番目の引数まで — 結果は <strong>USB-C Hub</strong></p>
+        <p>
+          返却範囲を差し替えれば、同じ検索でカテゴリ（<code>$E$6:$E$8</code> → Electronics）や単価（<code>$D$6:$D$8</code> → $45.00）も取り出せます。
+          欲張るなら <code>=XLOOKUP(B10, $C$6:$C$8, $B$6:$E$8, "Not found")</code> のように返却範囲を横 4 列に広げれば、
+          商品名・コード・単価・カテゴリを一度に埋めることもできます。
+        </p>
+
+        <h3>XLOOKUP がない Excel なら：INDEX / MATCH</h3>
+        <p>左側の列の参照は、以前から INDEX と MATCH を組み合わせて解決していました。MATCH が位置を見つけ、INDEX がその位置の値を取り出す仕組みです。</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · B14</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(<span class="tok-ref">$B$6:$B$8</span>, <span class="tok-fn">MATCH</span>(<span class="tok-ref">B10</span>, <span class="tok-ref">$C$6:$C$8</span>, <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <p>
+          <code>MATCH("SKU-102", $C$6:$C$8, 0)</code> が <code>2</code> を返し、<code>INDEX($B$6:$B$8, 2)</code> が 2 番目の値
+          <strong>USB-C Hub</strong> を取り出します。結果は XLOOKUP と同じですが、引数の数や順番を覚える手間は XLOOKUP のほうがずっと軽いです。
+        </p>
+
+        <h2 id="multi"><span class="num">5</span>複数条件の検索 — 地域＋商品を一度に探す</h2>
+        <p>
+          Orders シートに戻り、<strong>地域 = East</strong> かつ <strong>商品 = USB-C Hub</strong> の注文の単価を探しましょう。
+          コツは、検索値に <code>1</code> を置き、2 つの条件を掛け合わせた配列を検索範囲として渡すことです。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · multi-criteria XLOOKUP</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (<span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-str">"East"</span>)<span class="tok-op"> * </span>(<span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-str">"USB-C Hub"</span>), <span class="tok-ref">F2:F10</span>)</code></pre>
+        </div>
+        <p>結果は <strong>$45.00</strong>。この数式がどう動くのか、順番に追ってみましょう。</p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/xlookup-multi-formula.png"
+               alt="Orders シートで 6 行目（East, USB-C Hub）の Region・Product セルが黄色、Unit Price $45.00 のセルが緑色で強調され、数式バー（fx）に =XLOOKUP(1, (B2:B10=&quot;East&quot;) * (C2:C10=&quot;USB-C Hub&quot;), F2:F10) が表示されている画面。"
+               width="3040" height="1440" loading="lazy">
+          <figcaption>図 2. 2 つの条件を同時に満たす最初の行は 6 行目（ORD-1005）— 返却範囲 F2:F10 の同じ行から $45.00 を返します。</figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li><strong>条件 1 の配列</strong> — <code>(B2:B10="East")</code> が各行を判定し、TRUE/FALSE を 9 個作ります。</li>
+          <li><strong>条件 2 の配列</strong> — <code>(C2:C10="USB-C Hub")</code> も同じように 2 つ目の TRUE/FALSE 配列を作ります。</li>
+          <li><strong>掛け算</strong> — Excel は掛け算の中で TRUE を 1、FALSE を 0 として扱うので、両方の条件が成り立つ行だけが <code>1 × 1 = 1</code> になります。</li>
+          <li><strong>1 を探す</strong> — XLOOKUP が検索値 <code>1</code> をこの配列から探し、すべての条件に合う<em>最初の</em>行（6 行目）にたどり着きます。</li>
+          <li><strong>値を返す</strong> — 返却範囲 <code>F2:F10</code> の同じ行を読み、<code>$45.00</code> を返します。</li>
+        </ol>
+
+        <p>実際に計算される 1/0 の配列を表で見ると、次のようになります。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>行</th><th>Region (B)</th><th>Product (C)</th><th>B="East"</th><th>C="USB-C Hub"</th><th>B × C</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>2</th><td>West</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>3</th><td>West</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>4</th><td>West</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>5</th><td>East</td><td>Laptop Stand</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr class="is-match"><th>6</th><td>East</td><td>USB-C Hub</td><td>1</td><td>1</td><td><strong>1 ← 最初の一致</strong></td></tr>
+              <tr><th>7</th><td>East</td><td>Desk Lamp</td><td>1</td><td>0</td><td>0</td></tr>
+              <tr><th>8</th><td>North</td><td>Laptop Stand</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><th>9</th><td>North</td><td>USB-C Hub</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><th>10</th><td>North</td><td>Desk Lamp</td><td>0</td><td>0</td><td>0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 4. 2 つの条件を掛けると、両方 TRUE の 6 行目だけが 1 になります。</p>
+
+        <p>
+          返却範囲を変えれば、同じ数式でその注文のほかの情報も取り出せます。<code>A2:A10</code> にすれば注文番号 <strong>ORD-1005</strong>、
+          <code>E2:E10</code> なら数量 <strong>2</strong>、<code>G2:G10</code> なら注文合計 <strong>$90.00</strong> です。
+          別のシートを参照するときは、シート名を付けて <code>Orders!B2:B10</code> のように書きます。
+        </p>
+        <p>ダウンロードしたワークブックの Lookup_Guide シートでは、"East" や "USB-C Hub" を直接書かず、黄色い入力セル <code>B18</code> と <code>B19</code> を参照するようにしています。値を変えれば結果も自動で変わります。</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Lookup_Guide!B21 · 入力セルを参照する版</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">XLOOKUP</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-str">"Not found"</span>)</code></pre>
+        </div>
+
+        <h2 id="compat"><span class="num">6</span>XLOOKUP がない環境では — INDEX / MATCH の互換数式</h2>
+        <p>
+          XLOOKUP は Excel 2021、Microsoft 365（Excel 365）、Google スプレッドシート、LibreOffice Calc 24.8 以降で使えます。
+          会社でまだ Excel 2019 以前を使っている場合は、同じ条件配列を MATCH に渡す INDEX/MATCH の組み合わせを使ってください。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 2019 or earlier · array formula</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">INDEX</span>(Orders<span class="tok-op">!</span><span class="tok-ref">F2:F10</span>, <span class="tok-fn">MATCH</span>(<span class="tok-num">1</span>, (Orders<span class="tok-op">!</span><span class="tok-ref">B2:B10</span><span class="tok-op">=</span><span class="tok-ref">B18</span>)<span class="tok-op"> * </span>(Orders<span class="tok-op">!</span><span class="tok-ref">C2:C10</span><span class="tok-op">=</span><span class="tok-ref">B19</span>), <span class="tok-num">0</span>))</code></pre>
+        </div>
+        <ul>
+          <li><strong>Excel 2019 以前</strong>では、数式を入力した後に <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> で配列数式として確定します（数式が <code>{ }</code> で囲まれます）。</li>
+          <li><strong>Excel 365・2021、Google スプレッドシート</strong>では配列が自動で扱われるため、<kbd>Enter</kbd> だけで確定できます。</li>
+        </ul>
+        <div class="callout callout--amber">
+          <span class="badge">注意</span>
+          <div>Google スプレッドシートは 2022 年から XLOOKUP に対応しているため、共同編集のシートでもそのまま使えることがほとんどです。ただし同シートの <code>FILTER</code> は結果を下にスピルするので、下のセルは空けておいてください。</div>
+        </div>
+
+        <h2 id="tips"><span class="num">7</span>実践のコツとよくある間違い</h2>
+        <h3>① 条件は括弧で囲み、* でつなぐ</h3>
+        <p>
+          <code>AND(...)</code> は配列計算では条件ごとの結果ではなく TRUE/FALSE を 1 つ返すだけで、複数条件の検索には使えません。
+          条件ごとに括弧を付けて <code>*</code> で掛けましょう。条件が 3 つなら掛け算を 1 つ増やすだけです —
+          <code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code>。
+        </p>
+        <h3>② 範囲は絶対参照（$）で固定</h3>
+        <p>数式を下にコピーしたときに <code>B2:B10</code> が <code>B3:B11</code> へずれないよう、<code>$B$2:$B$10</code> のように <code>$</code> を付けます。</p>
+        <h3>③ 検索値はいつも 1</h3>
+        <p>条件配列の結果は 1 と 0 だけなので、検索値の位置には <code>1</code> が入ります。よくあるミスは <code>0</code> を入れてしまったり、条件だけ書いて返却範囲を忘れたりすることです。</p>
+        <h3>④ 一致する行が複数あるとき</h3>
+        <ul>
+          <li><strong>最初の一致</strong> — XLOOKUP の既定動作（<code>search_mode</code> を省略すると上から下へ検索）。</li>
+          <li><strong>最後の一致</strong> — 6 番目の引数 <code>search_mode</code> に <code>-1</code>：<code>=XLOOKUP(1, (B2:B10="East")*(C2:C10="Desk Lamp"), F2:F10, "Not found", 0, -1)</code>。</li>
+          <li><strong>すべて並べる</strong> — <code>=FILTER(A2:G10, (B2:B10="East")*(C2:C10="USB-C Hub"))</code>。</li>
+          <li><strong>条件に合う値の合計</strong> — <code>=SUMPRODUCT((B2:B10="East")*(C2:C10="USB-C Hub")*G2:G10)</code>。</li>
+        </ul>
+        <h3>⑤ 並べ替えは気にしなくてよい</h3>
+        <p>XLOOKUP は既定が完全一致（<code>match_mode</code> 0）で配列を順に走査するため、Orders シートの行をどんな順番に並べ替えても結果は変わりません。</p>
+
+        <h2 id="download"><span class="num">8</span>ワークブックの内容</h2>
+        <ul class="dl-list">
+          <li><strong>Orders</strong> — サンプル注文 9 件、<code>=E2*F2</code> の合計、<code>SUM</code> で作った TOTAL 行、オートフィルター、ウィンドウ枠の固定。</li>
+          <li><strong>Lookup_Guide</strong> — 黄色い入力セル <code>B10</code>・<code>B18</code>・<code>B19</code> の値を変えると結果が自動更新される XLOOKUP の例、INDEX/MATCH 互換数式、ドロップダウンリスト。</li>
+          <li>数式はファイルを開いたときに再計算される設定なので、ダウンロードしてすぐに結果が表示されます。</li>
+        </ul>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">xlookup-multi-criteria.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 8 KB · シート 2 枚（Orders, Lookup_Guide）· 数式入り</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>
+              <span aria-hidden="true">⬇</span> ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="faq">よくある質問</h2>
+        <div class="faq">
+          <details>
+            <summary>XLOOKUP は Excel 2019 でも使えますか？</summary>
+            <div class="faq-body">いいえ。XLOOKUP は Excel 2021、Microsoft 365（Excel 365）、Google スプレッドシート、LibreOffice Calc 24.8 以降で利用できます。Excel 2019 以前では、この記事の INDEX/MATCH の配列数式をお使いください。</div>
+          </details>
+          <details>
+            <summary>Google スプレッドシートでも同じ数式が動きますか？</summary>
+            <div class="faq-body">はい。Google スプレッドシートは XLOOKUP と FILTER に対応しており、配列数式に Ctrl+Shift+Enter は不要です。シート間の参照も <code>Orders!B2:B10</code> の書き方で同じです。</div>
+          </details>
+          <details>
+            <summary>条件が 3 つになったらどうすればいいですか？</summary>
+            <div class="faq-body">掛け算をもう 1 つ足すだけです。<code>(B2:B10="East")*(C2:C10="USB-C Hub")*(D2:D10="Online")</code> のように比較式を掛け続け、検索値は <code>1</code> のままで構いません。</div>
+          </details>
+          <details>
+            <summary>なぜ検索値が数字の 1 なのですか？</summary>
+            <div class="faq-body">条件の比較式を掛け合わせた配列は TRUE を 1、FALSE を 0 として計算されるため、すべての条件に合う行だけが 1 になります。XLOOKUP に「1 がある最初の行」を探せと指示しているわけです。</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>自分のシートでも試してみましょう</h2>
+          <p>ワークブックをダウンロードして B18・B19 の値を変えるだけ。複数条件の検索は手を動かすと一気に身につきます。</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/xlookup-multi-criteria.xlsx" download>⬇ ワークブックを入手</a>
+      </div>
+
+      <nav class="article-nav" aria-label="他の言語で読む">
+        <span>他の言語で読む：</span>
+        <span>
+          <a href="/sheetlab/ko/posts/xlookup-multi-criteria.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/en/posts/xlookup-multi-criteria.html" hreflang="en" lang="en">English</a> ·
+          <a href="/sheetlab/ja/">日本語の記事一覧</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/ja/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>実務ですぐ使える Excel・Google スプレッドシートのガイドと無料テンプレート。</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/en/">English</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub リポジトリ</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>
