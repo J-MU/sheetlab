@@ -10,9 +10,19 @@ Every guide comes with real, working `.xlsx` files you can download and a screen
 - 🇺🇸 English: <https://j-mu.github.io/sheetlab/en/>
 - 🇯🇵 日本語: <https://j-mu.github.io/sheetlab/ja/>
 
-## First guide
+## Guides
 
-**XLOOKUP — look up to the left & match multiple criteria**
+### #2 — SUMIFS & COUNTIFS: a monthly budget tracker that totals itself
+
+| Language | URL |
+| --- | --- |
+| 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/sumifs-monthly-budget-tracker.html> |
+| English | <https://j-mu.github.io/sheetlab/en/posts/sumifs-monthly-budget-tracker.html> |
+| 日本語 | <https://j-mu.github.io/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html> |
+
+Download: [`assets/downloads/sumifs-monthly-budget-tracker.xlsx`](assets/downloads/sumifs-monthly-budget-tracker.xlsx)
+
+### #1 — XLOOKUP: look up to the left & match multiple criteria
 
 | Language | URL |
 | --- | --- |
@@ -26,22 +36,28 @@ Download: [`assets/downloads/xlookup-multi-criteria.xlsx`](assets/downloads/xloo
 
 ```
 sheetlab/
-├── index.html                  Language picker + latest guide (hreflang / og meta)
+├── index.html                  Language picker + latest guides (hreflang / og meta)
 ├── ko/  en/  ja/               One folder per language
 │   ├── index.html              Language home
 │   └── posts/
+│       ├── sumifs-monthly-budget-tracker.html
 │       └── xlookup-multi-criteria.html
 ├── assets/
 │   ├── css/style.css           Shared stylesheet (pure CSS, no framework)
 │   ├── favicon.svg
 │   ├── images/
-│   │   ├── xlookup-orders-sheet.png    Orders sheet + formula bar (=E2*F2)
-│   │   └── xlookup-multi-formula.png   Multi-criteria XLOOKUP, matched row highlighted
+│   │   ├── sumifs-transactions-sheet.png   Transactions sheet + formula bar (=TEXT(A2,"yyyy-mm"))
+│   │   ├── sumifs-monthly-summary.png      Monthly_Summary: SUMIFS / COUNTIFS matrices + result card
+│   │   ├── xlookup-orders-sheet.png        Orders sheet + formula bar (=E2*F2)
+│   │   └── xlookup-multi-formula.png       Multi-criteria XLOOKUP, matched row highlighted
 │   └── downloads/
-│       └── xlookup-multi-criteria.xlsx  Sample workbook (Orders, Lookup_Guide)
+│       ├── sumifs-monthly-budget-tracker.xlsx  Sample budget workbook (Transactions, Monthly_Summary)
+│       └── xlookup-multi-criteria.xlsx         Sample workbook (Orders, Lookup_Guide)
 ├── scripts/
-│   ├── build_workbook.py       Rebuilds the .xlsx with openpyxl
-│   └── render_images.py        Re-renders both PNG figures with matplotlib
+│   ├── build_sumifs_workbook.py   Rebuilds the guide #2 .xlsx with openpyxl
+│   ├── render_sumifs_images.py    Re-renders the two guide #2 PNG figures with matplotlib
+│   ├── build_workbook.py          Rebuilds the guide #1 .xlsx with openpyxl
+│   └── render_images.py           Re-renders the two guide #1 PNG figures with matplotlib
 ├── sitemap.xml                 All URLs with hreflang alternates
 ├── robots.txt
 ├── .nojekyll                   Serve files as-is on GitHub Pages (no Jekyll build)
@@ -53,20 +69,36 @@ sheetlab/
 Everything in this repo is generated from plain files, so a new guide or a fix can be reproduced in seconds.
 
 ```bash
-# 1. Rebuild the Excel workbook (openpyxl)
-python3 scripts/build_workbook.py
+# Guide #2 — SUMIFS monthly budget tracker
+python3 scripts/build_sumifs_workbook.py
+python3 scripts/render_sumifs_images.py
 
-# 2. Re-render the two Excel-style figures (matplotlib)
+# Guide #1 — XLOOKUP
+python3 scripts/build_workbook.py
 python3 scripts/render_images.py
 ```
 
-- `scripts/build_workbook.py` — builds `assets/downloads/xlookup-multi-criteria.xlsx`:
-  - **Orders**: 9 sample orders (Region × Product pairs are unique), `Total = E2*F2`, `TOTAL` row with `SUM`,
-    emerald header, banding, number formats, autofilter and frozen header.
-  - **Lookup_Guide**: yellow input cells `B10` (product code), `B18` (Region) and `B19` (Product) with drop-down
-    lists; live `XLOOKUP` examples for a *left lookup* and a *multi-criteria lookup*, plus `INDEX/MATCH`
-    equivalents for older Excel. Formulas are flagged to recalculate on open.
-  - Workbook data is English/number only, so it opens cleanly in any locale.
+### Guide #2 — `sumifs-monthly-budget-tracker.xlsx`
+
+- **Transactions** — 20 sample expenses (rows 2–21: Date, Month, Category, Description, Amount),
+  `Month = TEXT(A2,"yyyy-mm")`, `TOTAL` in E23 (`=SUM(E2:E21)`), emerald header, banding, currency
+  format, AutoFilter (A1:E21) and frozen header (A2).
+- **Monthly_Summary** — month × category matrices built with live `SUMIFS` (rows 4–10) and
+  `COUNTIFS` (rows 12–17), month totals, category shares and averages, a date-range block using
+  `">="&start` / `"<="&end` with `EOMONTH` tips (rows 19–23), and a live Month + Category picker
+  with drop-downs (rows 25–30). Formulas are flagged to recalculate on open.
+- `scripts/render_sumifs_images.py` — draws `sumifs-transactions-sheet.png` (2280×1704) and
+  `sumifs-monthly-summary.png` (2760×1624) with matplotlib (`Liberation Sans` / `Liberation Mono`),
+  rendered at 2× pixel density. Text is ASCII only so no CJK font is required.
+
+### Guide #1 — `xlookup-multi-criteria.xlsx`
+
+- **Orders**: 9 sample orders (Region × Product pairs are unique), `Total = E2*F2`, `TOTAL` row with `SUM`,
+  emerald header, banding, number formats, autofilter and frozen header.
+- **Lookup_Guide**: yellow input cells `B10` (product code), `B18` (Region) and `B19` (Product) with drop-down
+  lists; live `XLOOKUP` examples for a *left lookup* and a *multi-criteria lookup*, plus `INDEX/MATCH`
+  equivalents for older Excel. Formulas are flagged to recalculate on open.
+- Workbook data is English/number only, so it opens cleanly in any locale.
 - `scripts/render_images.py` — draws the two figures with matplotlib (`Liberation Sans` / `Liberation Mono`),
   rendered at 2× pixel density (2280×1400 and 3040×1440). Text is ASCII only so no CJK font is required.
 

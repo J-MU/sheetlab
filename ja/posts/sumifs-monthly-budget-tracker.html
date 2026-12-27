@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法 | SheetLab</title>
+  <meta name="description" content="SUMIF と SUMIFS の違いから、月 × カテゴリの集計表、COUNTIFS による件数・構成比、日付範囲の条件（>=, <=）まで。支出 20 件のサンプルと無料の練習用ワークブック（.xlsx）で、ピボット不要で毎月自動更新される家計簿を作ります。">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/sumifs-monthly-budget-tracker.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Excel SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法">
+  <meta property="og:description" content="ピボット不要で毎月自動更新される家計簿 — SUMIFS の月 × カテゴリ集計表、COUNTIFS の件数・構成比、日付範囲の条件をサンプルワークブックと一緒に。">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/sumifs-monthly-summary.png">
+  <meta property="og:image:width" content="2760">
+  <meta property="og:image:height" content="1624">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta property="article:modified_time" content="2026-12-27">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Excel SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法">
+  <meta name="twitter:description" content="SUMIFS と COUNTIFS で月別・カテゴリ別の支出を自動集計する家計簿 — 無料の練習用ワークブック付き。">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/sumifs-monthly-summary.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Excel SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法",
+    "description": "SUMIFS と COUNTIFS で月 × カテゴリの家計簿集計表、件数・構成比・平均、日付範囲の条件を作る方法と無料の練習用ワークブックの紹介。",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/sumifs-monthly-summary.png",
+    "datePublished": "2026-12-27",
+    "dateModified": "2026-12-27",
+    "inLanguage": "ja",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "SUMIFS・COUNTIFS はどのバージョンから使えますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "Excel 2007 以降で動作し、Google スプレッドシートや LibreOffice Calc でも同じ構文で使えます。Excel 365・2021 はもちろん 2007 でもこの記事の数式をそのまま利用できます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "ピボットテーブルより SUMIFS を使う理由は？",
+        "acceptedAnswer": {"@type": "Answer", "text": "SUMIFS は数式なので、明細を編集すると更新操作なしで即座に再計算されます。新しい月やカテゴリも行見出し・列見出しを増やすだけで済み、構成比や平均などの計算列を隣に自由に置けます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Google スプレッドシートでも同じように動きますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "はい。SUMIFS、COUNTIFS、TEXT、EOMONTH、IFERROR はいずれも同じ構文で動作し、シート間参照も Transactions!$E$2:$E$21 の書き方のままです。"}
+      },
+      {
+        "@type": "Question",
+        "name": "明細が増え続けるとき範囲はどうしますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "21 行目の上に行を挿入すれば $2:$21 の範囲も一緒に広がります。または Ctrl+T でテーブルに変換し、Transactions[Amount] のような構造化参照を使えば行の追加に合わせて自動で拡張されます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "日付範囲で 1 か月分を自動で指定するには？",
+        "acceptedAnswer": {"@type": "Answer", "text": "開始日のセルと EOMONTH(開始日,0)+1 を組み合わせます。\">=\"&B20 と \"<\"&EOMONTH(B20,0)+1 の 2 条件で、B20 が属する月の全体をまとめて取得できます。"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/ja/" aria-label="SheetLab 日本語ホーム">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">JA</span>
+      </a>
+      <nav class="lang-switch" aria-label="言語">
+        <a href="/sheetlab/ko/posts/sumifs-monthly-budget-tracker.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html" hreflang="en" lang="en">English</a>
+        <a href="/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="パンくずリスト">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/ja/">日本語</a></li>
+          <li aria-current="page">SUMIFS・COUNTIFS 月別家計簿</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · SUMIFS · COUNTIFS</span>
+        <h1>Excel SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法</h1>
+        <p class="lede">
+          毎月くり返す家計簿の集計は、ピボットテーブルを更新するのではなく数式 1 行で終わらせましょう。
+          支出 20 件のサンプルで <strong>月 × カテゴリの SUMIFS 集計表</strong>、<strong>COUNTIFS の件数・構成比</strong>、
+          <strong>日付範囲の条件</strong>までを作り、すぐ使える練習用ワークブックをダウンロードできます。
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2026-12-27">2026年12月27日</time></span>
+          <span>読了目安 9 分</span>
+          <span>Excel 2007+ · Excel 365 · Google スプレッドシート</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          Excel で家計簿をつけていると、結局いつも同じ疑問に戻ります。「今月は食費にいくら使ったっけ」「先月の交通費はいくらだったっけ」。
+          支出の明細はどんどん増えていくのに、月別・カテゴリ別の合計を毎回手で作り直したり、ピボットテーブルを更新したりするのは、すぐに面倒になります。
+        </p>
+        <p>
+          <strong>SUMIFS</strong> と <strong>COUNTIFS</strong> はこのくり返しをなくしてくれます。明細シートはそのままに、
+          「どの月の・どのカテゴリか」という条件だけを差し替えて合計と件数を取り出す関数です。この記事では 3 か月分・20 件の支出で
+          <strong>月 × カテゴリの集計表</strong>を作り、件数・構成比・平均、日付範囲の条件まで順番に整理します。
+        </p>
+
+        <div class="callout">
+          <span class="badge">要点</span>
+          <div>
+            <p><strong>月別の合計</strong> — <code>=SUMIFS(合計範囲, 条件範囲1, 条件1, 条件範囲2, 条件2)</code>：行に月、列にカテゴリを置いてそのままコピーします。</p>
+            <p><strong>件数と構成比</strong> — <code>=COUNTIFS(条件範囲1, 条件1, 条件範囲2, 条件2)</code> で数え、構成比は <code>=月合計 / 全体合計($F$9)</code> です。</p>
+          </div>
+        </div>
+
+        <h2 id="problem"><span class="num">1</span>実際の悩み：毎月の集計をピボットなしで自動化する</h2>
+        <p>
+          家計簿で本当に見たい表はこういう形です。行に <code>2026-10</code>、<code>2026-11</code>、<code>2026-12</code>、列に
+          Food・Transport・Housing・Shopping が並ぶ表。「今月の食費」はその表の 1 マスを見るだけで済みます。
+        </p>
+        <p>ピボットテーブルでも同じ表は作れますが、毎月使う家計簿では次の 3 点が引っかかります。</p>
+        <ul>
+          <li><strong>更新を忘れます。</strong> 明細を追加しても、[更新] を押すまで表は古いままです。SUMIFS の表は明細を変えた瞬間に再計算されます。</li>
+          <li><strong>新しい値が表に入ってきません。</strong> 新しいカテゴリや月を足すには、ピボットのフィールドリストから手でドラッグします。SUMIFS の表なら行ラベル・列見出しを増やすだけです。</li>
+          <li><strong>数式と混ぜにくいです。</strong> ピボットの隣に構成比や前月比の列を付けるのは手間です。SUMIFS の表はただのセル範囲なので、<code>=F6/$F$9</code> のような計算を隣に置くだけです。</li>
+        </ul>
+        <p>
+          SUMIFS の表のコツはシンプルです。<strong>表の行見出しと列見出しをそのまま条件として参照する</strong>こと。
+          下の例の B6 セルは <code>$A6</code>（この月）と <code>B$5</code>（このカテゴリ）を条件にして、Transactions シートの Amount 列を合計します。
+        </p>
+
+        <h2 id="compare"><span class="num">2</span>SUMIF と SUMIFS をひと目で比較</h2>
+        <p>
+          SUMIFS は名前の似た <code>SUMIF</code> の上位互換です。条件が 1 つなら SUMIF が短く、条件が 2 つ以上なら SUMIFS を使います。
+          ただし <strong>引数の順番が逆</strong>である点は必ず覚えてください。SUMIF は条件範囲が先で合計範囲が最後、SUMIFS は合計範囲が必ず先頭です。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>項目</th><th>SUMIF</th><th>SUMIFS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>条件の数</td><td>1 つだけ</td><td class="yes">1 つ以上（最大 127 組）</td></tr>
+              <tr><td>構文</td><td><code>=SUMIF(条件範囲, 条件, [合計範囲])</code></td><td><code>=SUMIFS(合計範囲, 条件範囲1, 条件1, [条件範囲2, 条件2], …)</code></td></tr>
+              <tr><td>合計範囲の位置</td><td>最後（省略可）</td><td class="yes">必ず先頭（必須）</td></tr>
+              <tr><td>範囲のサイズ</td><td>条件範囲と合計範囲の大きさが違っても左上を基準に自動調整</td><td>すべての範囲の行数が同じ必要あり — 違うと <code>#VALUE!</code></td></tr>
+              <tr><td>日付範囲</td><td><code>">="&amp;日付</code> の 1 条件のみ</td><td class="yes">同じ日付列に <code>">="</code> と <code>"&lt;="</code> を 1 組ずつ</td></tr>
+              <tr><td>ひとことで</td><td>条件 1 つのときは短く</td><td>条件が複数ならこれ一択</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 1. SUMIF と SUMIFS の比較</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 数式 · カテゴリ別合計（SUMIF）</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIF</span>(<span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-str">"Housing"</span>, <span class="tok-ref">Transactions!$E$2:$E$21</span>)</code></pre>
+        </div>
+        <p>
+          Housing の合計 <strong>$1,560.00</strong> は条件が 1 つだけなので、SUMIF でも SUMIFS でも同じ結果になります。
+          <code>=SUMIFS(Transactions!$E$2:$E$21, Transactions!$C$2:$C$21, "Housing")</code> と書けば、条件の組が 1 つだけの SUMIFS です。
+          この記事の集計表のように「月」と「カテゴリ」の 2 条件を同時にかけるときから SUMIFS が必要になります。
+        </p>
+
+        <h2 id="workbook"><span class="num">3</span>サンプルワークブック：Transactions シート</h2>
+        <p>
+          この記事の数字は、すべてサンプルワークブック 1 つでそのまま再現できます。<strong>Transactions</strong> シートの 2〜21 行に、
+          3 か月分の支出 20 件が入っています。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>列</th><th>見出し</th><th>入っている値</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>A</th><td>Date</td><td>支出日。実際の日付値に <code>yyyy-mm-dd</code> 表示形式</td></tr>
+              <tr><th>B</th><td>Month</td><td><code>=TEXT(A2,"yyyy-mm")</code> で作った文字列。例：<code>2026-10</code></td></tr>
+              <tr><th>C</th><td>Category</td><td>Food · Transport · Housing · Shopping</td></tr>
+              <tr><th>D</th><td>Description</td><td>支出のメモ</td></tr>
+              <tr><th>E</th><td>Amount</td><td>金額。<code>$#,##0.00</code> の通貨表示形式</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 2. Transactions シートの 5 列 — 2〜21 行に 20 件、23 行の TOTAL は <code>=SUM(E2:E21)</code></p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/sumifs-transactions-sheet.png"
+               alt="Transactions シート：Date・Month・Category・Description・Amount 列に支出明細が並び、B2 セルが選択されて数式バーに =TEXT(A2,&quot;yyyy-mm&quot;) が表示された Excel 画面。"
+               width="2280" height="1704" loading="lazy">
+          <figcaption>図 1. Transactions シート — B2 セルを選ぶと数式バー（fx）に <code>=TEXT(A2,"yyyy-mm")</code> が表示されます。Month 列は日付を <code>2026-10</code> の形の文字列に変えるキー列です。</figcaption>
+        </figure>
+
+        <p>
+          なぜ Month 列をわざわざ作るのでしょうか。SUMIFS で「今月」を選ぶ方法は 2 通りありますが、Month 列を文字列にしておくと条件が
+          <strong>ちょうど 1 つの値（<code>"2026-10"</code>）で済む</strong>ので、数式が短く、月の境目でミスすることもありません。
+          日付の <code>&gt;=</code>・<code>&lt;=</code> を使う方法は 6 章で別に扱います。Month 列は B2 に
+          <code>=TEXT(A2,"yyyy-mm")</code> を入れて下にコピーするだけです。
+        </p>
+        <p>
+          データはすべて英数字なので、日本語・英語・韓国語のどの Excel で開いてもそのまま動きます。
+          1 行目にはオートフィルター（A1:E21）とウィンドウ枠の固定（A2）が設定されています。
+        </p>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">sumifs-monthly-budget-tracker.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 9 KB · シート 2 枚（Transactions, Monthly_Summary）· 数式入り</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/sumifs-monthly-budget-tracker.xlsx" download>
+              <span aria-hidden="true">⬇</span> ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="sumifs"><span class="num">4</span>SUMIFS で「月 × カテゴリ」のマトリクスを作る</h2>
+        <p>
+          <strong>Monthly_Summary</strong> シートの B6 セルがこの記事の主役です。2026-10 の Food の合計を出す数式です。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B6</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$5</span>)</code></pre>
+        </div>
+        <p>結果は <strong>$106.60</strong>。引数を 1 つずつ見ていきます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>引数</th><th>入っている値</th><th>役割</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>sum_range</code></td><td><code>Transactions!$E$2:$E$21</code></td><td>合計する金額列（20 行）</td></tr>
+              <tr><td><code>criteria_range1</code></td><td><code>Transactions!$B$2:$B$21</code></td><td>1 つ目の条件がある Month 列</td></tr>
+              <tr><td><code>criteria1</code></td><td><code>$A6</code> → "2026-10"</td><td>この行の月。この月だけ残します</td></tr>
+              <tr><td><code>criteria_range2</code></td><td><code>Transactions!$C$2:$C$21</code></td><td>2 つ目の条件がある Category 列</td></tr>
+              <tr><td><code>criteria2</code></td><td><code>B$5</code> → "Food"</td><td>この列のカテゴリ。このカテゴリだけ残します</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 3. SUMIFS の引数 — 範囲はすべて 20 行で同じ大きさ、条件は 1 組ずつ渡します</p>
+
+        <ol class="steps">
+          <li><strong>合計範囲</strong> — <code>$E$2:$E$21</code> は Amount 列。後ろに続くどの条件範囲とも行数が同じでなければなりません。</li>
+          <li><strong>月の条件</strong> — <code>$B$2:$B$21</code> 列で、値が <code>$A6</code> の <code>"2026-10"</code> と同じ行だけを通します。</li>
+          <li><strong>カテゴリの条件</strong> — <code>$C$2:$C$21</code> 列で、値が <code>B$5</code> の <code>"Food"</code> の行だけを残します。両方を満たす行の Amount を足すと $106.60 です。</li>
+          <li><strong>コピー</strong> — この数式を右（E6 まで）と下（8 行まで）にコピーすると 12 マスが一度に埋まります。<code>$A6</code> は列が固定されて行だけ動き、<code>B$5</code> は行が固定されて列だけ動くからです。</li>
+        </ol>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/sumifs-monthly-summary.png"
+               alt="Monthly_Summary シート：B6 セルが選択されて数式バーに =SUMIFS(...) が表示され、Food・Transport・Housing・Shopping の月別合計、Month Total・Share 列、下の COUNTIFS 件数表、右のサマリーカードが見える画面。"
+               width="2760" height="1624" loading="lazy">
+          <figcaption>図 2. Monthly_Summary シート — B6 セルを右と下にコピーするだけで、月 × カテゴリの SUMIFS 表（B6:E8）が完成します。右のカードは 3 か月の合計とカテゴリ構成比のまとめです。</figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Month</th><th>Food</th><th>Transport</th><th>Housing</th><th>Shopping</th><th>Month Total</th><th>Share</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>2026-10</th><td>$106.60</td><td>$42.80</td><td>$520.00</td><td>$89.90</td><td>$759.30</td><td>31.2%</td></tr>
+              <tr><th>2026-11</th><td>$132.70</td><td>$28.00</td><td>$520.00</td><td>$170.60</td><td>$851.30</td><td>35.0%</td></tr>
+              <tr><th>2026-12</th><td>$134.75</td><td>$45.00</td><td>$520.00</td><td>$124.50</td><td>$824.25</td><td>33.9%</td></tr>
+              <tr class="is-match"><th>All months</th><td>$374.05</td><td>$115.80</td><td>$1,560.00</td><td>$385.00</td><td>$2,434.85</td><td>100.0%</td></tr>
+              <tr><th>Share of total</th><td>15.4%</td><td>4.8%</td><td>64.1%</td><td>15.8%</td><td>100.0%</td><td>100.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 4. 完成した SUMIFS 集計表 — 3 か月合計 $2,434.85、Housing が 64.1% で最大</p>
+
+        <p>月合計（F 列）と全体合計（9 行）、構成比（G 列）は SUMIFS ではなく、ふつうの SUM と割り算です。</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary · F6, G6</span></div>
+          <pre><code><span class="tok-cmt">F6 (Month Total)</span>  <span class="tok-op">=</span><span class="tok-fn">SUM</span>(<span class="tok-ref">B6:E6</span>)
+<span class="tok-cmt">G6 (Share)</span>        <span class="tok-op">=</span><span class="tok-ref">F6</span><span class="tok-op">/</span><span class="tok-ref">$F$9</span></code></pre>
+        </div>
+        <p>
+          <code>G6 = F6/$F$9</code> は、2026-10 が全体の <strong>31.2%</strong> という意味です。<code>$F$9</code> を絶対参照で固定しているので、
+          下にコピーしても全体合計のセルを指し続けます。9 行の <code>=SUM(B6:B8)</code> がカテゴリ別の 3 か月合計、10 行の
+          <code>=B9/$F$9</code> がカテゴリ別の構成比です。
+        </p>
+
+        <h2 id="countifs"><span class="num">5</span>COUNTIFS で件数・平均・構成比まで</h2>
+        <p>
+          合計と同じくらい知りたいのが<strong>件数</strong>です。「今月は交通費を何回払った？」には SUMIFS ではなく COUNTIFS を使います。
+          条件の組の書き方は SUMIFS とまったく同じで、合計範囲がないだけの形です。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B14</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A14</span>, <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$13</span>)</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>引数</th><th>入っている値</th><th>役割</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>criteria_range1</code></td><td><code>Transactions!$B$2:$B$21</code></td><td>Month 列</td></tr>
+              <tr><td><code>criteria1</code></td><td><code>$A14</code> → "2026-10"</td><td>この月</td></tr>
+              <tr><td><code>criteria_range2</code></td><td><code>Transactions!$C$2:$C$21</code></td><td>Category 列</td></tr>
+              <tr><td><code>criteria2</code></td><td><code>B$13</code> → "Food"</td><td>このカテゴリ</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 5. COUNTIFS は「すべての条件を満たす行が何個あるか」を数えます — 2026-10 の Food は 3 件</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Month</th><th>Food</th><th>Transport</th><th>Housing</th><th>Shopping</th><th>Month Count</th><th>Avg / txn</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>2026-10</th><td>3</td><td>2</td><td>1</td><td>1</td><td>7</td><td>$108.47</td></tr>
+              <tr><th>2026-11</th><td>3</td><td>1</td><td>1</td><td>2</td><td>7</td><td>$121.61</td></tr>
+              <tr><th>2026-12</th><td>2</td><td>2</td><td>1</td><td>1</td><td>6</td><td>$137.38</td></tr>
+              <tr class="is-match"><th>All months</th><td>8</td><td>5</td><td>3</td><td>4</td><td>20</td><td>$121.74</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 6. COUNTIFS で数えた件数と月平均の支出（月合計 ÷ 月件数）— 全体 20 件</p>
+
+        <p>件数が出れば、平均と構成比もすぐに付けられます。</p>
+        <ul>
+          <li><strong>月の件数</strong> — <code>F14 =SUM(B14:E14)</code> → 7 件</li>
+          <li><strong>月の平均支出</strong> — <code>G14 =IFERROR(F6/F14, 0)</code> → 2026-10 は 759.30 ÷ 7 = $108.47。件数が 0 のときは <code>#DIV/0!</code> になるので、IFERROR で 0 を返します。</li>
+          <li><strong>月の構成比</strong> — <code>G6 =F6/$F$9</code> → 31.2%。セルの表示形式をパーセンテージ（0.0%）にするだけです。</li>
+          <li><strong>カテゴリ別の構成比</strong> — 10 行の <code>=B9/$F$9</code> → Food 15.4%、Transport 4.8%、Housing 64.1%、Shopping 15.8%。</li>
+        </ul>
+        <p>
+          Monthly_Summary シートの 4 番ブロック（25〜29 行）には、<strong>Month・Category のドロップダウン</strong>付きの選択欄も入れてあります。
+          黄色いセル B26 と D26 を変えると、
+          <code>=SUMIFS(Transactions!$E$2:$E$21, Transactions!$B$2:$B$21, $B$26, Transactions!$C$2:$C$21, $D$26)</code> と
+          COUNTIFS の件数、平均がすぐに追従します。
+        </p>
+
+        <h2 id="dates"><span class="num">6</span>日付範囲の条件 —「&gt;=」「&lt;=」の正しい書き方</h2>
+        <p>
+          Month 列なしで日付だけで月別の合計を出したい場合は、SUMIFS の日付範囲条件を使います。コツは
+          <strong>演算子だけを引用符の中に、日付は <code>&amp;</code> でつなぐ</strong>ことです。Monthly_Summary シートの 3 番ブロック（19〜22 行）がその例で、
+          黄色いセル B20 に開始日（2026-12-01）、D20 に終了日（2026-12-31）を入れてあります。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B21 · 日付範囲の SUMIFS</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+        </div>
+        <p>結果は 12 月の支出 <strong>$824.25</strong>。COUNTIFS に変えると、同じ条件で件数 <strong>6</strong> が返ります。</p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B22 · 日付範囲の COUNTIFS</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+        </div>
+        <ul>
+          <li>同じ日付範囲 <code>$A$2:$A$21</code> を 2 回使っても問題ありません。条件の組ごとに「開始日以上」と「終了日以下」を 1 つずつ担当します。</li>
+          <li><code>">="&amp;$B$20</code> は実行時に <code>&gt;=46388</code> のような文字列（日付のシリアル値）へ結合されます。<code>">=$B$20"</code> のように引用符の中にセルを書くと、文字列そのままの比較になり 0 が返ります。</li>
+          <li><code>&lt;=</code> の代わりに <code>&lt;</code> を使うと、終了日当日の支出が抜けます。終了日を「未満」で書きたいときは <code>"&lt;"&amp;($D$20+1)</code> のように翌日を基準にします。</li>
+          <li>月の境目は EOMONTH で自動化できます。下の数式は 2026 年 12 月 1 日〜31 日を、開始日 1 つだけで計算します。</li>
+        </ul>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 数式 · EOMONTH で 1 か月分まるごと</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>), <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;"</span><span class="tok-op">&amp;</span><span class="tok-fn">EOMONTH</span>(<span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),<span class="tok-num">0</span>)<span class="tok-op">+</span><span class="tok-num">1</span>)</code></pre>
+        </div>
+        <p>
+          <code>EOMONTH(日付, 0)</code> はその月の最終日を返します。最終日まで含めるには
+          <code>"&lt;"&amp;EOMONTH(...)+1</code>、つまり翌日未満で書くほうがすっきりします。EOMONTH は Excel 2007 以降と Google スプレッドシートで使えます。
+        </p>
+
+        <div class="callout callout--amber">
+          <span class="badge">注意</span>
+          <div>Date 列は必ず<strong>実際の日付値</strong>である必要があります。<code>"2026-12-01"</code> のように文字列で書くと、日付比較が数値ではなく文字順で行われ、一部しか拾わなかったり 0 になったりします。</div>
+        </div>
+        <div class="callout">
+          <span class="badge">どちらを使う？</span>
+          <div>毎月くり返す月別の集計表は <strong>Month 文字列列 + SUMIFS の 2 条件</strong>、任意の期間・直近 30 日・四半期合計のように日付幅がよく変わる表は <strong>日付範囲の条件</strong>が楽です。</div>
+        </div>
+
+        <h2 id="mistakes"><span class="num">7</span>よくある 4 つのミス</h2>
+        <h3>① SUMIFS を SUMIF の順番で書く</h3>
+        <p>
+          SUMIF は条件範囲が先ですが、SUMIFS は <strong>合計範囲が必ず先頭</strong>です。順番を入れ替えると変な結果や
+          <code>#VALUE!</code> になります。また SUMIFS は合計範囲とすべての条件範囲の<strong>行数が同じ</strong>でなければなりません。
+          1 つでもずれると <code>#VALUE!</code> です。
+        </p>
+        <h3>② Month 列を表示形式だけ変えて日付のまま残す</h3>
+        <p>
+          日付セルに表示形式 <code>yyyy-mm</code> だけを設定すると、画面には 2026-10 と見えても実際の値は日付（シリアル値）のままです。
+          この状態で条件を <code>"2026-10"</code> にすると合う行がなく 0 になります。ワークブックのように <code>=TEXT(A2,"yyyy-mm")</code> で
+          文字列にするか、日付範囲の条件（6 章）を使ってください。実際の値は表の見た目ではなく数式バーで確認する癖をつけましょう。
+        </p>
+        <h3>③ 日付条件で &amp; を抜かす・境界日を落とす</h3>
+        <p>
+          <code>">=$B$20"</code> はセルを参照せず、文字列 <code>&gt;=$B$20</code> と比べてしまい 0 になります。
+          <code>">="&amp;$B$20</code> のように演算子とセルを分けて <code>&amp;</code> でつなぎます。また <code>&lt;=</code> の代わりに
+          <code>&lt;</code> を使うと終了日当日の金額が抜け、<code>&gt;=</code> の代わりに <code>&gt;</code> を使うと開始日の支出が抜けます。
+        </p>
+        <h3>④ 絶対参照（$）を忘れる・範囲の外に行を足す</h3>
+        <p>
+          数式を右や下にコピーするとき、<code>$E$2:$E$21</code> を <code>$</code> なしで書くと範囲が横にずれて E→F、下にずれて
+          2:21→3:22 と変わり、合計が狂います。<code>$A6</code>（列固定）と <code>B$5</code>（行固定）も同じ理由です。
+          支出を追加するときは 21 行の下ではなく <strong>21 行の上に行を挿入</strong>して <code>$2:$21</code> 範囲を一緒に広げるか、
+          <kbd>Ctrl</kbd>+<kbd>T</kbd> でテーブルに変換して構造化参照を使ってください。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel テーブル（構造化参照）で書いた同じ数式</span></div>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions[Amount]</span>, <span class="tok-ref">Transactions[Month]</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions[Category]</span>, <span class="tok-ref">B$5</span>)</code></pre>
+        </div>
+
+        <h2 id="download"><span class="num">8</span>ワークブックの内容</h2>
+        <ul class="dl-list">
+          <li><strong>Transactions</strong> — 支出 20 件（2〜21 行）、<code>=TEXT(A2,"yyyy-mm")</code> の Month 列、<code>=SUM(E2:E21)</code> の TOTAL 行、オートフィルターとウィンドウ枠の固定。</li>
+          <li><strong>Monthly_Summary</strong> — ① <code>SUMIFS</code> の月 × カテゴリ表（6〜8 行）と月合計・構成比（9〜10 行）、② <code>COUNTIFS</code> の件数・平均表（14〜17 行）、③ 日付範囲の <code>SUMIFS</code>・<code>COUNTIFS</code>（B20・D20 の入力セル）、④ Month・Category のドロップダウン付き選択欄（B26・D26）。</li>
+          <li>数式はファイルを開いたときに自動で再計算される設定なので、ダウンロードしてすぐに結果が表示されます。</li>
+        </ul>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">sumifs-monthly-budget-tracker.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 9 KB · シート 2 枚（Transactions, Monthly_Summary）· 数式入り</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/sumifs-monthly-budget-tracker.xlsx" download>
+              <span aria-hidden="true">⬇</span> ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="related"><span class="num">9</span>次に読む：第 1 回 XLOOKUP</h2>
+        <p>
+          SUMIFS が「条件に合う値の<strong>合計</strong>」を返すのに対して、XLOOKUP は「条件に合う<strong>1 行</strong>」を取り出します。
+          「Description が Monthly rent の支出の金額」のように、特定の行の別の列を取りたいときは SUMIFS ではなく XLOOKUP の出番です。
+          第 1 回では左側の列の参照と <code>(条件1)*(条件2)</code> の複数条件検索、INDEX/MATCH の互換数式を扱いました。
+          2 つを組み合わせれば、家計簿シートに必要な検索と集計はどちらも片付きます。
+        </p>
+        <div class="callout">
+          <span class="badge">第 1 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/xlookup-multi-criteria.html">Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】</a></strong> — 左側の列の参照、<code>(条件1)*(条件2)</code> の複数条件検索、INDEX/MATCH の互換数式、注文表のサンプルワークブック。</p>
+          </div>
+        </div>
+
+        <h2 id="faq">よくある質問</h2>
+        <div class="faq">
+          <details>
+            <summary>SUMIFS・COUNTIFS はどのバージョンから使えますか？</summary>
+            <div class="faq-body">Excel 2007 以降で動作し、Google スプレッドシートや LibreOffice Calc でも同じ構文で使えます。Excel 365・2021 はもちろん 2007 でもこの記事の数式をそのまま利用できます。</div>
+          </details>
+          <details>
+            <summary>ピボットテーブルより SUMIFS を使う理由は？</summary>
+            <div class="faq-body">SUMIFS は数式なので、明細を編集すると更新操作なしで即座に再計算されます。新しい月やカテゴリも行見出し・列見出しを増やすだけで済み、構成比や平均などの計算列を隣に自由に置けます。何千行もの元データを多数の軸で一度に集計したいときは、ピボットテーブルのほうが便利です。</div>
+          </details>
+          <details>
+            <summary>Google スプレッドシートでも同じように動きますか？</summary>
+            <div class="faq-body">はい。SUMIFS、COUNTIFS、TEXT、EOMONTH、IFERROR はいずれも同じ構文で動作し、シート間参照も <code>Transactions!$E$2:$E$21</code> の書き方のままです。</div>
+          </details>
+          <details>
+            <summary>明細が増え続けるとき範囲はどうしますか？</summary>
+            <div class="faq-body">支出を追加するときは 21 行目の上に行を挿入すると <code>$2:$21</code> の範囲も一緒に広がります。または <kbd>Ctrl</kbd>+<kbd>T</kbd> でテーブルに変換し、<code>Transactions[Amount]</code> のような構造化参照を使えば行の追加に合わせて自動で拡張されます。</div>
+          </details>
+          <details>
+            <summary>日付範囲で 1 か月分を自動で指定するには？</summary>
+            <div class="faq-body">開始日のセルを基準に <code>EOMONTH(開始日, 0)+1</code> を終了日代わりに使います。<code>"&gt;="&amp;$B$20</code> と <code>"&lt;"&amp;EOMONTH($B$20,0)+1</code> の 2 条件で、B20 が属する月の全体がまとめて取得できます。</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>自分の家計簿にそのまま貼ってみましょう</h2>
+          <p>ワークブックをダウンロードして Transactions シートに支出を数行足すと、Monthly_Summary のすべての数字が自動で変わります。</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/sumifs-monthly-budget-tracker.xlsx" download>⬇ ワークブックを入手</a>
+      </div>
+
+      <nav class="article-nav" aria-label="他の言語で読む">
+        <span>他の言語で読む：</span>
+        <span>
+          <a href="/sheetlab/ko/posts/sumifs-monthly-budget-tracker.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html" hreflang="en" lang="en">English</a> ·
+          <a href="/sheetlab/ja/">日本語の記事一覧</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/ja/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>実務ですぐ使える Excel・Google スプレッドシートのガイドと無料テンプレート。</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/en/">English</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub リポジトリ</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>
