@@ -1292,3 +1292,11 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* long formula snippets inside table cells may wrap instead of widening the table */
+.prose td code.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: inline-block;
+  line-height: 1.5;
+}
