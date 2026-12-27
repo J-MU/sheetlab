@@ -173,9 +173,9 @@
               <tr><th>Item</th><th>SUMIF</th><th>SUMIFS</th></tr>
             </thead>
             <tbody>
-              <tr><td>Number of criteria</td><td>One only</td><td class="yes">One or more (up to 127 pairs)</td></tr>
+              <tr><td>Criteria count</td><td>One only</td><td class="yes">One or more (up to 127 pairs)</td></tr>
               <tr><td>Syntax</td><td><code>=SUMIF(criteria_range, criteria, [sum_range])</code></td><td><code>=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], …)</code></td></tr>
-              <tr><td>Where sum_range goes</td><td>Last (optional)</td><td class="yes">Always first (required)</td></tr>
+              <tr><td>sum_range</td><td>Last (optional)</td><td class="yes">Always first (required)</td></tr>
               <tr><td>Range sizes</td><td>sum_range may differ in size; Excel resizes from its top-left cell</td><td>Every range must have the same number of rows — otherwise <code>#VALUE!</code></td></tr>
               <tr><td>Date ranges</td><td>Only one condition, e.g. <code>">="&amp;date</code></td><td class="yes">Two pairs on the same date column: <code>">="</code> and <code>"&lt;="</code></td></tr>
               <tr><td>In one line</td><td>Short and sweet for one condition</td><td>The default for anything more</td></tr>
@@ -252,7 +252,9 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B6</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$5</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A6</span>,
+        <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$5</span>)</code></pre>
         </div>
         <p>The result is <strong>$106.60</strong>. Taking the arguments one by one:</p>
         <div class="table-wrap">
@@ -361,9 +363,8 @@
         </ul>
         <p>
           Block 4 of the Monthly_Summary sheet (rows 25–29) adds a live picker with <strong>Month and Category drop-downs</strong>.
-          Change the yellow cells B26 and D26 and
-          <code>=SUMIFS(Transactions!$E$2:$E$21, Transactions!$B$2:$B$21, $B$26, Transactions!$C$2:$C$21, $D$26)</code>, the COUNTIFS
-          count and the average follow immediately.
+          Change the yellow cells B26 (month) and D26 (category) and the SUMIFS total (B27), COUNTIFS count (B28) and average (B29)
+          follow immediately.
         </p>
 
         <h2 id="dates"><span class="num">6</span>Date-range criteria: "&gt;=" and "&lt;=" the right way</h2>
@@ -374,12 +375,15 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B21 · date-range SUMIFS</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
         </div>
         <p>The result is <strong>$824.25</strong> of December spending. Swap in COUNTIFS and the same criteria count <strong>6</strong> transactions.</p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B22 · date-range COUNTIFS</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>,
+          <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
         </div>
         <ul>
           <li>Using the same date range <code>$A$2:$A$21</code> twice is fine — each pair handles one bound, "on or after the start" and "on or before the end".</li>
@@ -389,7 +393,9 @@
         </ul>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel formula · a whole month with EOMONTH</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>), <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;"</span><span class="tok-op">&amp;</span><span class="tok-fn">EOMONTH</span>(<span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),<span class="tok-num">0</span>)<span class="tok-op">+</span><span class="tok-num">1</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;"</span><span class="tok-op">&amp;</span><span class="tok-fn">EOMONTH</span>(<span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),<span class="tok-num">0</span>)<span class="tok-op">+</span><span class="tok-num">1</span>)</code></pre>
         </div>
         <p>
           <code>EOMONTH(date, 0)</code> returns the last day of that month. To include it, write
@@ -435,7 +441,9 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Same formula with Excel Table (structured references)</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions[Amount]</span>, <span class="tok-ref">Transactions[Month]</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions[Category]</span>, <span class="tok-ref">B$5</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions[Amount]</span>,
+        <span class="tok-ref">Transactions[Month]</span>, <span class="tok-ref">$A6</span>,
+        <span class="tok-ref">Transactions[Category]</span>, <span class="tok-ref">B$5</span>)</code></pre>
         </div>
 
         <h2 id="download"><span class="num">8</span>What's inside the workbook</h2>

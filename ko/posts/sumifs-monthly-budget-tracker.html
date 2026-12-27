@@ -174,10 +174,10 @@
             <tbody>
               <tr><td>조건 개수</td><td>1개만</td><td class="yes">1개 이상 (최대 127쌍)</td></tr>
               <tr><td>문법</td><td><code>=SUMIF(조건범위, 조건, [합계범위])</code></td><td><code>=SUMIFS(합계범위, 조건범위1, 조건1, [조건범위2, 조건2], …)</code></td></tr>
-              <tr><td>합계 범위 위치</td><td>마지막 (생략 가능)</td><td class="yes">항상 맨 앞 (필수)</td></tr>
-              <tr><td>범위 크기 규칙</td><td>조건 범위와 합계 범위 크기가 달라도 왼쪽 위 기준으로 자동 확장</td><td>모든 범위의 행 수가 같아야 함 — 다르면 <code>#VALUE!</code></td></tr>
+              <tr><td>합계 범위</td><td>마지막 (생략 가능)</td><td class="yes">항상 맨 앞 (필수)</td></tr>
+              <tr><td>범위 크기</td><td>조건 범위와 합계 범위 크기가 달라도 왼쪽 위 기준으로 자동 확장</td><td>모든 범위의 행 수가 같아야 함 — 다르면 <code>#VALUE!</code></td></tr>
               <tr><td>날짜 범위</td><td><code>">="&amp;날짜</code> 한 조건만</td><td class="yes">같은 날짜 열에 <code>">="</code>와 <code>"&lt;="</code>를 각각 한 쌍으로</td></tr>
-              <tr><td>한 줄 요약</td><td>조건이 1개일 때 짧게</td><td>조건이 여럿이면 무조건 이것</td></tr>
+              <tr><td>요약</td><td>조건이 1개일 때 짧게</td><td>조건이 여럿이면 무조건 이것</td></tr>
             </tbody>
           </table>
         </div>
@@ -251,7 +251,9 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B6</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$5</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$B$2:$B$21</span>, <span class="tok-ref">$A6</span>,
+        <span class="tok-ref">Transactions!$C$2:$C$21</span>, <span class="tok-ref">B$5</span>)</code></pre>
         </div>
         <p>결과는 <strong>$106.60</strong>. 인수를 하나씩 뜯어 보면 이렇습니다.</p>
         <div class="table-wrap">
@@ -360,8 +362,7 @@
         </ul>
         <p>
           Monthly_Summary 시트의 4번 블록(25~29행)에는 <strong>Month·Category 드롭다운</strong>이 달린 실시간 선택 칸도 넣어 두었습니다.
-          노란 칸 B26과 D26의 값을 바꾸면 <code>=SUMIFS(Transactions!$E$2:$E$21, Transactions!$B$2:$B$21, $B$26, Transactions!$C$2:$C$21, $D$26)</code>와
-          COUNTIFS 결과, 평균이 바로 따라 바뀝니다.
+          노란 칸 B26(달)과 D26(카테고리)의 값을 바꾸면 SUMIFS 합계(B27), COUNTIFS 건수(B28), 평균(B29)이 바로 따라 바뀝니다.
         </p>
 
         <h2 id="dates"><span class="num">6</span>날짜 범위 조건 — "&gt;="와 "&lt;=" 제대로 쓰기</h2>
@@ -372,12 +373,15 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B21 · 날짜 범위 SUMIFS</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
         </div>
         <p>결과는 12월 지출 <strong>$824.25</strong>. COUNTIFS로 바꾸면 같은 조건에서 건수 <strong>6</strong>이 나옵니다.</p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Monthly_Summary!B22 · 날짜 범위 COUNTIFS</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">COUNTIFS</span>(<span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$B$20</span>,
+          <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;="</span><span class="tok-op">&amp;</span><span class="tok-ref">$D$20</span>)</code></pre>
         </div>
         <ul>
           <li>같은 날짜 범위 <code>$A$2:$A$21</code>를 두 번 써도 됩니다. 조건 쌍마다 "시작 이상"과 "종료 이하"를 하나씩 맡깁니다.</li>
@@ -387,7 +391,9 @@
         </ul>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 수식 · EOMONTH로 한 달 전체 잡기</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>, <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>), <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;"</span><span class="tok-op">&amp;</span><span class="tok-fn">EOMONTH</span>(<span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),<span class="tok-num">0</span>)<span class="tok-op">+</span><span class="tok-num">1</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions!$E$2:$E$21</span>,
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&gt;="</span><span class="tok-op">&amp;</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),
+        <span class="tok-ref">Transactions!$A$2:$A$21</span>, <span class="tok-str">"&lt;"</span><span class="tok-op">&amp;</span><span class="tok-fn">EOMONTH</span>(<span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">1</span>),<span class="tok-num">0</span>)<span class="tok-op">+</span><span class="tok-num">1</span>)</code></pre>
         </div>
         <p>
           <code>EOMONTH(날짜, 0)</code>은 그 달의 마지막 날을 돌려줍니다. 마지막 날까지 포함하려면
@@ -431,7 +437,9 @@
         </p>
         <div class="code-card">
           <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 표(구조적 참조)로 쓴 같은 수식</span></div>
-          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions[Amount]</span>, <span class="tok-ref">Transactions[Month]</span>, <span class="tok-ref">$A6</span>, <span class="tok-ref">Transactions[Category]</span>, <span class="tok-ref">B$5</span>)</code></pre>
+          <pre><code><span class="tok-op">=</span><span class="tok-fn">SUMIFS</span>(<span class="tok-ref">Transactions[Amount]</span>,
+        <span class="tok-ref">Transactions[Month]</span>, <span class="tok-ref">$A6</span>,
+        <span class="tok-ref">Transactions[Category]</span>, <span class="tok-ref">B$5</span>)</code></pre>
         </div>
 
         <h2 id="download"><span class="num">8</span>예제 워크북에 들어 있는 것</h2>
