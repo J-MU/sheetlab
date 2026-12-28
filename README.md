@@ -12,6 +12,16 @@ Every guide comes with real, working `.xlsx` files you can download and a screen
 
 ## Guides
 
+### #3 — 2026 귀속 연말정산 환급 계산기 (무료 간이판, 한국어)
+
+| Language | URL |
+| --- | --- |
+| 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/yearend-tax-2026-calculator.html> |
+
+Download: [`assets/downloads/yearend-tax-2026-calculator-lite.xlsx`](assets/downloads/yearend-tax-2026-calculator-lite.xlsx)
+
+(한국 세법 2026년 귀속 기준이라 한국어 전용입니다. Premium full version: 맞벌이 공제 몰아주기 3시나리오, 연금 +50/+100/+200만원 시뮬레이션, 27항목 체크리스트, A4 PDF — 크몽 '시트랩웍스' 검색.)
+
 ### #2 — SUMIFS & COUNTIFS: a monthly budget tracker that totals itself
 
 | Language | URL |
@@ -40,20 +50,27 @@ sheetlab/
 ├── ko/  en/  ja/               One folder per language
 │   ├── index.html              Language home
 │   └── posts/
+│       ├── yearend-tax-2026-calculator.html   (ko only)
 │       ├── sumifs-monthly-budget-tracker.html
 │       └── xlookup-multi-criteria.html
 ├── assets/
 │   ├── css/style.css           Shared stylesheet (pure CSS, no framework)
 │   ├── favicon.svg
 │   ├── images/
+│   │   ├── yearend-tax-2026-calculator-inputs.png  STEP 1 inputs sheet, B7 selected
+│   │   ├── yearend-tax-2026-calculator-result.png  STEP 3–4 result sheet, B80 selected
 │   │   ├── sumifs-transactions-sheet.png   Transactions sheet + formula bar (=TEXT(A2,"yyyy-mm"))
 │   │   ├── sumifs-monthly-summary.png      Monthly_Summary: SUMIFS / COUNTIFS matrices + result card
 │   │   ├── xlookup-orders-sheet.png        Orders sheet + formula bar (=E2*F2)
 │   │   └── xlookup-multi-formula.png       Multi-criteria XLOOKUP, matched row highlighted
 │   └── downloads/
+│       ├── yearend-tax-2026-calculator-lite.xlsx  2026 year-end tax refund calculator (lite, ko)
 │       ├── sumifs-monthly-budget-tracker.xlsx  Sample budget workbook (Transactions, Monthly_Summary)
 │       └── xlookup-multi-criteria.xlsx         Sample workbook (Orders, Lookup_Guide)
 ├── scripts/
+│   ├── build_yearend_tax_lite.py  Rebuilds the guide #3 .xlsx with openpyxl
+│   ├── verify_yearend_tax_lite.py Independent Python + `formulas` check (198 checks)
+│   ├── render_yearend_tax_images.py Re-renders the two guide #3 PNG figures with matplotlib
 │   ├── build_sumifs_workbook.py   Rebuilds the guide #2 .xlsx with openpyxl
 │   ├── render_sumifs_images.py    Re-renders the two guide #2 PNG figures with matplotlib
 │   ├── build_workbook.py          Rebuilds the guide #1 .xlsx with openpyxl
@@ -69,6 +86,11 @@ sheetlab/
 Everything in this repo is generated from plain files, so a new guide or a fix can be reproduced in seconds.
 
 ```bash
+# Guide #3 — 2026 year-end tax refund calculator (lite, Korean)
+python3 scripts/build_yearend_tax_lite.py
+python3 scripts/render_yearend_tax_images.py
+python3 scripts/verify_yearend_tax_lite.py
+
 # Guide #2 — SUMIFS monthly budget tracker
 python3 scripts/build_sumifs_workbook.py
 python3 scripts/render_sumifs_images.py
@@ -77,6 +99,17 @@ python3 scripts/render_sumifs_images.py
 python3 scripts/build_workbook.py
 python3 scripts/render_images.py
 ```
+
+### Guide #3 — `yearend-tax-2026-calculator-lite.xlsx`
+
+- **1_사용방법** — 3-step usage, free vs. premium scope, items not covered, 2026 key numbers, FAQ.
+- **2_환급_간이계산기** — 26 blue input cells (B7:B32) → STEP 2 income deductions → STEP 3 tax and
+  11 tax credits → STEP 4 refund / extra payment and effective rate (`B80` result line). Korean labels,
+  "맑은 고딕", all formulas flagged to recalculate on open. 100% virtual sample worker.
+- Verified by `scripts/verify_yearend_tax_lite.py`: 5 scenarios (EXAMPLE, LOW_30M, FAMILY_62M,
+  HIGH_85M, EDGE_20M), 198 checks against an independent Python model — all pass.
+- `scripts/render_yearend_tax_images.py` — draws `yearend-tax-2026-calculator-inputs.png` (3000×1924)
+  and `yearend-tax-2026-calculator-result.png` (3000×2200) with the Noto Sans CJK KR font.
 
 ### Guide #2 — `sumifs-monthly-budget-tracker.xlsx`
 
@@ -123,5 +156,6 @@ python3 scripts/render_images.py
 ## Notes
 
 - No JavaScript, no build step at deploy time: plain HTML + one CSS file.
-- Guides are available in Korean, English and Japanese; the `x-default` alternate points to English for posts.
+- Guides #1 and #2 are available in Korean, English and Japanese (`x-default` points to English);
+  guide #3 is Korean-only because it follows Korean tax law for the 2026 tax year.
 - Content © 2026 SheetLab. Templates and workbooks are free to download and adapt.
