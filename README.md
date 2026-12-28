@@ -12,6 +12,16 @@ Every guide comes with real, working `.xlsx` files you can download and a screen
 
 ## Guides
 
+### #4 — 엑셀 조건부 서식 실전 3종: 행 전체 색칠 · 중복값 · 예산 초과 경고 (한국어)
+
+| Language | URL |
+| --- | --- |
+| 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html> |
+
+Download: [`assets/downloads/conditional-formatting-practice.xlsx`](assets/downloads/conditional-formatting-practice.xlsx)
+
+(Workbook: 4 sheets, 10 conditional-formatting rules, 37 formulas, verified 291/291 checks. CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
+
 ### #3 — 2026 귀속 연말정산 환급 계산기 (무료 간이판, 한국어)
 
 | Language | URL |
@@ -50,6 +60,7 @@ sheetlab/
 ├── ko/  en/  ja/               One folder per language
 │   ├── index.html              Language home
 │   └── posts/
+│       ├── conditional-formatting-row-highlight-budget.html  (ko only)
 │       ├── yearend-tax-2026-calculator.html   (ko only)
 │       ├── sumifs-monthly-budget-tracker.html
 │       └── xlookup-multi-criteria.html
@@ -57,6 +68,8 @@ sheetlab/
 │   ├── css/style.css           Shared stylesheet (pure CSS, no framework)
 │   ├── favicon.svg
 │   ├── images/
+│   │   ├── conditional-formatting-row-duplicate.png  2_행전체_색칠 + 3_중복값 sheets with rule manager panels
+│   │   ├── conditional-formatting-budget-alert.png   4_예산_초과_경고 sheet, F6 selected
 │   │   ├── yearend-tax-2026-calculator-inputs.png  STEP 1 inputs sheet, B7 selected
 │   │   ├── yearend-tax-2026-calculator-result.png  STEP 3–4 result sheet, B80 selected
 │   │   ├── sumifs-transactions-sheet.png   Transactions sheet + formula bar (=TEXT(A2,"yyyy-mm"))
@@ -64,10 +77,14 @@ sheetlab/
 │   │   ├── xlookup-orders-sheet.png        Orders sheet + formula bar (=E2*F2)
 │   │   └── xlookup-multi-formula.png       Multi-criteria XLOOKUP, matched row highlighted
 │   └── downloads/
+│       ├── conditional-formatting-practice.xlsx  Conditional formatting practice workbook (ko)
 │       ├── yearend-tax-2026-calculator-lite.xlsx  2026 year-end tax refund calculator (lite, ko)
 │       ├── sumifs-monthly-budget-tracker.xlsx  Sample budget workbook (Transactions, Monthly_Summary)
 │       └── xlookup-multi-criteria.xlsx         Sample workbook (Orders, Lookup_Guide)
 ├── scripts/
+│   ├── build_conditional_formatting.py  Rebuilds the guide #4 .xlsx with openpyxl
+│   ├── verify_conditional_formatting.py Independent rule-simulator + `formulas` check (291 checks)
+│   ├── render_conditional_formatting_images.py Re-renders the two guide #4 PNG figures
 │   ├── build_yearend_tax_lite.py  Rebuilds the guide #3 .xlsx with openpyxl
 │   ├── verify_yearend_tax_lite.py Independent Python + `formulas` check (198 checks)
 │   ├── render_yearend_tax_images.py Re-renders the two guide #3 PNG figures with matplotlib
@@ -86,6 +103,11 @@ sheetlab/
 Everything in this repo is generated from plain files, so a new guide or a fix can be reproduced in seconds.
 
 ```bash
+# Guide #4 — Conditional formatting (Korean)
+python3 scripts/build_conditional_formatting.py
+python3 scripts/render_conditional_formatting_images.py
+python3 scripts/verify_conditional_formatting.py
+
 # Guide #3 — 2026 year-end tax refund calculator (lite, Korean)
 python3 scripts/build_yearend_tax_lite.py
 python3 scripts/render_yearend_tax_images.py
@@ -99,6 +121,21 @@ python3 scripts/render_sumifs_images.py
 python3 scripts/build_workbook.py
 python3 scripts/render_images.py
 ```
+
+### Guide #4 — `conditional-formatting-practice.xlsx`
+
+- **1_사용방법** — sheet guide, the full rule sheet (10 rules), 4-step how-to, `$` reference cheat sheet, Google Sheets notes, tests to try, FAQ.
+- **2_행전체_색칠** — 12 fake tasks (A6:G17) with status/priority dropdowns; 4 whole-row rules
+  (`$D6="지연"`, `"완료"`, `"진행 중"`, `"보류"`).
+- **3_중복값** — 12 fake application codes + 2 blank rows (A6:F19); 2 COUNTIF rules: duplicate row (amber)
+  and 2nd+ occurrence code cell (red, priority 1), blank-safe (`$B6<>""`).
+- **4_예산_초과_경고** — 10 fake budget rows (A6:F15), D/E/F helper formulas, totals row 16, result lines 18–19;
+  4 rules: over budget (`AND($B6>0,$C6>$B6)`), ≥90% (`AND($B6>0,$E6>=0.9,$C6<=$B6)`), data bar on E6:E15 (0–100%),
+  and total row (`AND($B$16>0,$E$16>=0.9)`). 37 formula cells.
+- Verified by `scripts/verify_conditional_formatting.py`: rule spec, a standalone evaluator of the actual rule
+  formulas over every cell, `formulas` engine vs independent model over 6 scenarios, PII scan — 291 checks, 0 failures.
+- `scripts/render_conditional_formatting_images.py` — draws `conditional-formatting-row-duplicate.png` (3000×4310)
+  and `conditional-formatting-budget-alert.png` (3000×2236) with the Noto Sans CJK KR font.
 
 ### Guide #3 — `yearend-tax-2026-calculator-lite.xlsx`
 
@@ -157,5 +194,6 @@ python3 scripts/render_images.py
 
 - No JavaScript, no build step at deploy time: plain HTML + one CSS file.
 - Guides #1 and #2 are available in Korean, English and Japanese (`x-default` points to English);
-  guide #3 is Korean-only because it follows Korean tax law for the 2026 tax year.
+  guide #3 is Korean-only because it follows Korean tax law for the 2026 tax year, and guide #4 is
+  Korean-only for now (its workbook rules compare Korean status text such as "완료").
 - Content © 2026 SheetLab. Templates and workbooks are free to download and adapt.
