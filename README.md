@@ -12,6 +12,16 @@ Every guide comes with real, working `.xlsx` files you can download and a screen
 
 ## Guides
 
+### #5 — 엑셀 드롭다운 목록 + 선택값 연동 실전 3종: 데이터 유효성 검사 · 종속 드롭다운 · 입력 폼 (한국어)
+
+| Language | URL |
+| --- | --- |
+| 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/dropdown-list-dependent-validation.html> |
+
+Download: [`assets/downloads/dropdown-dependent-practice.xlsx`](assets/downloads/dropdown-dependent-practice.xlsx)
+
+(Workbook: 5 sheets, 11 data-validation rules, 12 defined names, 119 formulas, 4 conditional-formatting rules, verified 3863/3863 checks. CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
+
 ### #4 — 엑셀 조건부 서식 실전 3종: 행 전체 색칠 · 중복값 · 예산 초과 경고 (한국어)
 
 | Language | URL |
@@ -60,6 +70,7 @@ sheetlab/
 ├── ko/  en/  ja/               One folder per language
 │   ├── index.html              Language home
 │   └── posts/
+│       ├── dropdown-list-dependent-validation.html  (ko only)
 │       ├── conditional-formatting-row-highlight-budget.html  (ko only)
 │       ├── yearend-tax-2026-calculator.html   (ko only)
 │       ├── sumifs-monthly-budget-tracker.html
@@ -68,6 +79,9 @@ sheetlab/
 │   ├── css/style.css           Shared stylesheet (pure CSS, no framework)
 │   ├── favicon.svg
 │   ├── images/
+│   │   ├── dropdown-basic-lookup.png        2_기본_드롭다운_연동 sheet, D6 selected (XLOOKUP), DV + name panels
+│   │   ├── dropdown-dependent.png           3_종속_드롭다운 sheet, I6 selected (check formula), DV + name panels
+│   │   ├── dropdown-input-form.png          4_입력폼_실전 sheet, I6 selected, 8 DV rules + summary
 │   │   ├── conditional-formatting-row-duplicate.png  2_행전체_색칠 + 3_중복값 sheets with rule manager panels
 │   │   ├── conditional-formatting-budget-alert.png   4_예산_초과_경고 sheet, F6 selected
 │   │   ├── yearend-tax-2026-calculator-inputs.png  STEP 1 inputs sheet, B7 selected
@@ -77,11 +91,15 @@ sheetlab/
 │   │   ├── xlookup-orders-sheet.png        Orders sheet + formula bar (=E2*F2)
 │   │   └── xlookup-multi-formula.png       Multi-criteria XLOOKUP, matched row highlighted
 │   └── downloads/
+│       ├── dropdown-dependent-practice.xlsx  Data-validation / dependent dropdown workbook (ko)
 │       ├── conditional-formatting-practice.xlsx  Conditional formatting practice workbook (ko)
 │       ├── yearend-tax-2026-calculator-lite.xlsx  2026 year-end tax refund calculator (lite, ko)
 │       ├── sumifs-monthly-budget-tracker.xlsx  Sample budget workbook (Transactions, Monthly_Summary)
 │       └── xlookup-multi-criteria.xlsx         Sample workbook (Orders, Lookup_Guide)
 ├── scripts/
+│   ├── build_dropdown_workbook.py  Rebuilds the guide #5 .xlsx with openpyxl
+│   ├── verify_dropdown_dependent.py Standalone DV checker + mini Excel evaluator (3863 checks)
+│   ├── render_dropdown_images.py Re-renders the three guide #5 PNG figures
 │   ├── build_conditional_formatting.py  Rebuilds the guide #4 .xlsx with openpyxl
 │   ├── verify_conditional_formatting.py Independent rule-simulator + `formulas` check (291 checks)
 │   ├── render_conditional_formatting_images.py Re-renders the two guide #4 PNG figures
@@ -103,6 +121,11 @@ sheetlab/
 Everything in this repo is generated from plain files, so a new guide or a fix can be reproduced in seconds.
 
 ```bash
+# Guide #5 — Dropdown list + dependent dropdown (Korean)
+python3 scripts/build_dropdown_workbook.py
+python3 scripts/render_dropdown_images.py
+python3 scripts/verify_dropdown_dependent.py
+
 # Guide #4 — Conditional formatting (Korean)
 python3 scripts/build_conditional_formatting.py
 python3 scripts/render_conditional_formatting_images.py
@@ -121,6 +144,28 @@ python3 scripts/render_sumifs_images.py
 python3 scripts/build_workbook.py
 python3 scripts/render_images.py
 ```
+
+### Guide #5 — `dropdown-dependent-practice.xlsx`
+
+- **1_사용방법** — sheet guide, the DV-rule answer key (11 rules), 12 defined names, dropdown & INDIRECT how-to,
+  XLOOKUP/VLOOKUP/INDEX+MATCH compatibility table, Google Sheets notes, tests, FAQ.
+- **2_기본_드롭다운_연동** — 10 fake expense rows + 2 ready rows (A6:J17). Dropdown `C6:C17` → list `지출항목`;
+  `XLOOKUP` fills 코드/계정과목/증빙/부가세율 (D:G), VAT `ROUND(H*G,0)` and total (I:J); row 18 totals.
+- **3_종속_드롭다운** — 10 fake supply requests + 2 ready rows (A6:I17). `C6:C17` list `대분류목록`, `D6:D17` list
+  `INDIRECT($C6)`, `H` amount, `I` check column (`COUNTIF(INDIRECT($C6),$D6)` mismatch) with 2 CF rules.
+- **4_입력폼_실전** — 10 request-form rows + 2 blank rows (A6:I17) and 8 DV rules: unique ID (`COUNTIF(...)=1`),
+  date range, dependent lists, item `LEN(TRIM(...))>=2`, quantity 1–99, amount > 0, status list; `I` check column
+  (2 CF rules), summary row 19, totals row 20.
+- **5_기준데이터** — list sources: expense code table (A7:F14), status list (A18:A22), category columns
+  (B26:E30, header row = 대분류목록, each column = name defined for `INDIRECT`). 12 defined names.
+- Verified by `scripts/verify_dropdown_dependent.py`: workbook inventory, 12 defined names + resolved list values,
+  11 DV rules field by field, standalone DV acceptance checker over 110 stored cells + 38 negative controls,
+  119 formula cells vs independent Python models over 13 scenarios by a standalone mini Excel evaluator and the
+  `formulas` engine (25 INDIRECT-over-name cells are checked by the standalone evaluator only), 4 CF rules and
+  per-cell CF simulation, PII scan — **3863 checks, 0 failures**.
+- `scripts/render_dropdown_images.py` — draws `dropdown-basic-lookup.png` (3000×2256), `dropdown-dependent.png`
+  (3000×2316) and `dropdown-input-form.png` (3000×2728) with the Noto Sans CJK KR font; each figure includes the
+  workbook's data-validation rules and defined names read back from the file.
 
 ### Guide #4 — `conditional-formatting-practice.xlsx`
 
@@ -194,6 +239,6 @@ python3 scripts/render_images.py
 
 - No JavaScript, no build step at deploy time: plain HTML + one CSS file.
 - Guides #1 and #2 are available in Korean, English and Japanese (`x-default` points to English);
-  guide #3 is Korean-only because it follows Korean tax law for the 2026 tax year, and guide #4 is
-  Korean-only for now (its workbook rules compare Korean status text such as "완료").
+  guides #3, #4 and #5 are Korean-only for now (guide #3 follows Korean tax law; guides #4 and #5 compare Korean
+  status/category text such as "완료" and "사무용품", so translated workbooks are a separate follow-up).
 - Content © 2026 SheetLab. Templates and workbooks are free to download and adapt.
