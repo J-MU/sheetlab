@@ -12,25 +12,35 @@ Every guide comes with real, working `.xlsx` files you can download and a screen
 
 ## Guides
 
-### #5 — 엑셀 드롭다운 목록 + 선택값 연동 실전 3종: 데이터 유효성 검사 · 종속 드롭다운 · 입력 폼 (한국어)
+### #5 — Drop-down lists & dependent drop-downs: data validation, XLOOKUP, INDIRECT
 
 | Language | URL |
 | --- | --- |
 | 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/dropdown-list-dependent-validation.html> |
+| English | <https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html> |
+| 日本語 | <https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html> |
 
-Download: [`assets/downloads/dropdown-dependent-practice.xlsx`](assets/downloads/dropdown-dependent-practice.xlsx)
+Download: [`assets/downloads/dropdown-dependent-practice.xlsx`](assets/downloads/dropdown-dependent-practice.xlsx) (KO) ·
+[`-en.xlsx`](assets/downloads/dropdown-dependent-practice-en.xlsx) (EN, USD) ·
+[`-ja.xlsx`](assets/downloads/dropdown-dependent-practice-ja.xlsx) (JA, JPY)
 
-(Workbook: 5 sheets, 11 data-validation rules, 12 defined names, 119 formulas, 4 conditional-formatting rules, verified 3863/3863 checks. CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
+(Workbook: 5 sheets, 11 data-validation rules, 12 defined names, 119 formulas, 4 conditional-formatting rules.
+Verified 3,863/3,863 checks (KO), 2,528 (EN) and 2,528 (JA). CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
 
-### #4 — 엑셀 조건부 서식 실전 3종: 행 전체 색칠 · 중복값 · 예산 초과 경고 (한국어)
+### #4 — Conditional formatting in practice: whole-row colour, duplicates, budget alert
 
 | Language | URL |
 | --- | --- |
 | 한국어 | <https://j-mu.github.io/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html> |
+| English | <https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html> |
+| 日本語 | <https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html> |
 
-Download: [`assets/downloads/conditional-formatting-practice.xlsx`](assets/downloads/conditional-formatting-practice.xlsx)
+Download: [`assets/downloads/conditional-formatting-practice.xlsx`](assets/downloads/conditional-formatting-practice.xlsx) (KO) ·
+[`-en.xlsx`](assets/downloads/conditional-formatting-practice-en.xlsx) (EN, USD) ·
+[`-ja.xlsx`](assets/downloads/conditional-formatting-practice-ja.xlsx) (JA, JPY)
 
-(Workbook: 4 sheets, 10 conditional-formatting rules, 37 formulas, verified 291/291 checks. CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
+(Workbook: 4 sheets, 10 conditional-formatting rules, 37 formulas. Verified 291/291 checks (KO), 948 (EN) and 947 (JA).
+CTA to the 시트랩웍스 1인 자취 2027 가계부 — 크몽 '시트랩웍스' 검색.)
 
 ### #3 — 2026 귀속 연말정산 환급 계산기 (무료 간이판, 한국어)
 
@@ -70,8 +80,8 @@ sheetlab/
 ├── ko/  en/  ja/               One folder per language
 │   ├── index.html              Language home
 │   └── posts/
-│       ├── dropdown-list-dependent-validation.html  (ko only)
-│       ├── conditional-formatting-row-highlight-budget.html  (ko only)
+│       ├── dropdown-list-dependent-validation.html  (ko · en · ja)
+│       ├── conditional-formatting-row-highlight-budget.html  (ko · en · ja)
 │       ├── yearend-tax-2026-calculator.html   (ko only)
 │       ├── sumifs-monthly-budget-tracker.html
 │       └── xlookup-multi-criteria.html
@@ -82,8 +92,10 @@ sheetlab/
 │   │   ├── dropdown-basic-lookup.png        2_기본_드롭다운_연동 sheet, D6 selected (XLOOKUP), DV + name panels
 │   │   ├── dropdown-dependent.png           3_종속_드롭다운 sheet, I6 selected (check formula), DV + name panels
 │   │   ├── dropdown-input-form.png          4_입력폼_실전 sheet, I6 selected, 8 DV rules + summary
+│   │   ├── dropdown-*-en.png / *-ja.png     the same three figures for the English / Japanese editions
 │   │   ├── conditional-formatting-row-duplicate.png  2_행전체_색칠 + 3_중복값 sheets with rule manager panels
 │   │   ├── conditional-formatting-budget-alert.png   4_예산_초과_경고 sheet, F6 selected
+│   │   ├── conditional-formatting-*-en.png / *-ja.png  the two figures for the English / Japanese editions
 │   │   ├── yearend-tax-2026-calculator-inputs.png  STEP 1 inputs sheet, B7 selected
 │   │   ├── yearend-tax-2026-calculator-result.png  STEP 3–4 result sheet, B80 selected
 │   │   ├── sumifs-transactions-sheet.png   Transactions sheet + formula bar (=TEXT(A2,"yyyy-mm"))
@@ -92,7 +104,9 @@ sheetlab/
 │   │   └── xlookup-multi-formula.png       Multi-criteria XLOOKUP, matched row highlighted
 │   └── downloads/
 │       ├── dropdown-dependent-practice.xlsx  Data-validation / dependent dropdown workbook (ko)
+│       ├── dropdown-dependent-practice-en.xlsx / -ja.xlsx  English (USD) / Japanese (JPY) editions
 │       ├── conditional-formatting-practice.xlsx  Conditional formatting practice workbook (ko)
+│       ├── conditional-formatting-practice-en.xlsx / -ja.xlsx  English (USD) / Japanese (JPY) editions
 │       ├── yearend-tax-2026-calculator-lite.xlsx  2026 year-end tax refund calculator (lite, ko)
 │       ├── sumifs-monthly-budget-tracker.xlsx  Sample budget workbook (Transactions, Monthly_Summary)
 │       └── xlookup-multi-criteria.xlsx         Sample workbook (Orders, Lookup_Guide)
@@ -102,7 +116,10 @@ sheetlab/
 │   ├── render_dropdown_images.py Re-renders the three guide #5 PNG figures
 │   ├── build_conditional_formatting.py  Rebuilds the guide #4 .xlsx with openpyxl
 │   ├── verify_conditional_formatting.py Independent rule-simulator + `formulas` check (291 checks)
-│   ├── render_conditional_formatting_images.py Re-renders the two guide #4 PNG figures
+│   ├── render_conditional_formatting_images.py Re-renders the two guide #4 PNG figures (pass en/ja for other languages)
+│   ├── localize_workbooks.py    Builds the en/ja editions of both workbooks from the Korean files
+│   ├── i18n_cf.py / i18n_dropdown.py  Translation tables (names, texts, formulas, amounts) per language
+│   ├── verify_i18n.py          Verifies the en/ja editions (structure, rules, formulas, validations, PII)
 │   ├── build_yearend_tax_lite.py  Rebuilds the guide #3 .xlsx with openpyxl
 │   ├── verify_yearend_tax_lite.py Independent Python + `formulas` check (198 checks)
 │   ├── render_yearend_tax_images.py Re-renders the two guide #3 PNG figures with matplotlib
@@ -131,6 +148,12 @@ python3 scripts/build_conditional_formatting.py
 python3 scripts/render_conditional_formatting_images.py
 python3 scripts/verify_conditional_formatting.py
 
+# Guides #4 and #5 — English & Japanese editions (translated from the Korean workbook)
+python3 scripts/localize_workbooks.py            # -> *-en.xlsx / *-ja.xlsx  (tables in i18n_cf.py, i18n_dropdown.py)
+python3 scripts/verify_i18n.py                   # structure, rules, formulas, validations, PII
+python3 scripts/render_conditional_formatting_images.py en ja
+python3 scripts/render_dropdown_images.py en ja
+
 # Guide #3 — 2026 year-end tax refund calculator (lite, Korean)
 python3 scripts/build_yearend_tax_lite.py
 python3 scripts/render_yearend_tax_images.py
@@ -145,7 +168,15 @@ python3 scripts/build_workbook.py
 python3 scripts/render_images.py
 ```
 
-### Guide #5 — `dropdown-dependent-practice.xlsx`
+### Guide #5 — `dropdown-dependent-practice.xlsx` (+ `-en.xlsx`, `-ja.xlsx`)
+
+The English and Japanese editions are produced by `scripts/localize_workbooks.py` from the Korean workbook with the
+tables in `scripts/i18n_dropdown.py`: sheet names, all 12 defined names (`ExpenseItem`, `CategoryList`, `Stationery`,
+`IT`, … / `支出項目`, `大分類一覧`, `事務用品`, …), every validation message, the status and check words used inside
+formulas, and the sample amounts (English in USD = KRW ÷ 100, Japanese in yen). Layout, formulas, rules and ranges are
+identical to the Korean file — `scripts/verify_i18n.py` enforces that and re-derives every value.
+
+
 
 - **1_사용방법** — sheet guide, the DV-rule answer key (11 rules), 12 defined names, dropdown & INDIRECT how-to,
   XLOOKUP/VLOOKUP/INDEX+MATCH compatibility table, Google Sheets notes, tests, FAQ.
@@ -167,7 +198,14 @@ python3 scripts/render_images.py
   (3000×2316) and `dropdown-input-form.png` (3000×2728) with the Noto Sans CJK KR font; each figure includes the
   workbook's data-validation rules and defined names read back from the file.
 
-### Guide #4 — `conditional-formatting-practice.xlsx`
+### Guide #4 — `conditional-formatting-practice.xlsx` (+ `-en.xlsx`, `-ja.xlsx`)
+
+Localized the same way from `scripts/i18n_cf.py`: statuses `Done / In progress / Delayed / On hold` (JA `完了 / 進行中 /
+遅延 / 保留`), budget statuses `Over / Near / OK` (JA `超過 / 注意 / 正常`), sheet names, all 10 rule texts and the
+summary formulas; the sample budget becomes $2,560 / $2,404 (EN) and 128,000 円 / 120,200 円 (JA) so every percentage in
+the articles matches. Verified by `scripts/verify_i18n.py` — 948 checks (EN), 947 (JA), 0 failures.
+
+
 
 - **1_사용방법** — sheet guide, the full rule sheet (10 rules), 4-step how-to, `$` reference cheat sheet, Google Sheets notes, tests to try, FAQ.
 - **2_행전체_색칠** — 12 fake tasks (A6:G17) with status/priority dropdowns; 4 whole-row rules

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告 | SheetLab</title>
+  <meta name="description" content="条件に合う行をまるごと色分け（=$D6=&quot;完了&quot;）、COUNTIF で重複コードを表示、支出が予算を超えたら赤にする——3 つの条件付き書式を数式ルールだけで作ります。ルール作成の 4 ステップからルールの管理・一括削除まで、無料練習用ワークブック（.xlsx・シート 4 枚・ルール 10 個）でそのまま試せます。">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告">
+  <meta property="og:description" content="=$D6=&quot;完了&quot; で行全体を色分け、COUNTIF で重複値、予算オーバー警告とデータ バーまで。無料練習用ワークブック（.xlsx）と 947 件の検証結果つき。">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-ja.png">
+  <meta property="og:image:width" content="3000">
+  <meta property="og:image:height" content="2236">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2027-01-02">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告">
+  <meta name="twitter:description" content="行全体の色分け（=$D6=&quot;完了&quot;）、重複値の表示、予算オーバー警告とデータ バー。無料練習用ワークブックつき。">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-ja.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告",
+    "description": "=$D6=\"完了\" で行全体を色分けし、COUNTIF で重複コードを表示し、使用率のデータ バーつきで予算オーバーを警告する条件付き書式の作り方と、無料練習用ワークブックの案内。",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-ja.png",
+    "datePublished": "2027-01-02",
+    "dateModified": "2027-01-02",
+    "inLanguage": "ja",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "数式を使う条件付き書式はどのバージョンから使えますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "Excel 2007 以降、Microsoft 365、Google スプレッドシート、LibreOffice Calc のいずれでも、この記事のルール（比較演算・AND・OR・COUNTIF）はそのまま動きます。データ バーとルールの優先順位も同じ機能があります。"}
+      },
+      {
+        "@type": "Question",
+        "name": "行全体ではなく 1 つのセルだけが色づくときは何を確認しますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "3 つを確認してください。① 適用範囲が A6:G17 のように行の列全体をまたいでいるか ② 数式で基準となる列を $D6 のように $ で固定しているか（D6 と書くとセルごとに別の列を見ます）③ 適用範囲の先頭行（6 行目）と数式の行番号（6）が一致しているか。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Google スプレッドシートでも同じルールが使えますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "はい。表示形式 > 条件付き書式 > 条件付き書式ルールを追加 で範囲を A6:G17 にし、「カスタム数式」に =$D6=\"完了\" を入れれば同じです。COUNTIF や AND もそのまま動き、ルールは上から順に評価され、「次を満たす場合は停止」で優先順位を決めます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "条件付き書式のルールをまとめて消すには？",
+        "acceptedAnswer": {"@type": "Answer", "text": "ホーム > 条件付き書式 > ルールのクリア から「選択したセルのルールをクリア」または「シート全体のルールをクリア」を選びます。セルに直接付けた背景色・文字色まで消える「書式のクリア」とは別のメニューです。"}
+      },
+      {
+        "@type": "Question",
+        "name": "重複値のうち 2 回目以降だけを目立たせるには？",
+        "acceptedAnswer": {"@type": "Answer", "text": "COUNTIF の範囲の終わりを行に合わせて広がる相対参照にします。=AND($B6<>\"\",COUNTIF($B$6:$B6,$B6)>1) とすれば、1 回目は 1 と数えられて外れ、2 回目以降だけが真になります。このルールは行全体のルールより上（優先順位 1）に置くとコードのセルの色が勝ちます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "予算が 0 の項目でも警告を出したいです。",
+        "acceptedAnswer": {"@type": "Answer", "text": "赤のルール =AND($B6>0,$C6>$B6) から $B6>0 を外すと、予算 0・支出>0 の項目も赤になります。空白行まで塗られないように =AND($C6<>\"\",$C6>$B6) のように入力有無の条件も添え、F 列のステータス数式も =IF(B6=0,IF(C6>0,\"超過\",\"\"), …) に合わせてください。"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/ja/" aria-label="SheetLab 日本語ホーム">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">JA</span>
+      </a>
+      <nav class="lang-switch" aria-label="言語の切り替え">
+        <a href="/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html" hreflang="en" lang="en">English</a>
+        <a href="/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="パンくずリスト">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/ja/">日本語</a></li>
+          <li aria-current="page">条件付き書式の実践 3 パターン</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · 条件付き書式 · 2027-01-02</span>
+        <h1>Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告</h1>
+        <p class="lede">
+          表が長くなると、目で追った瞬間にはもう見落としています。ステータスが<strong>完了</strong>の行、2 回書かれた申請コード、
+          予算を超えた項目を——<strong>数式の条件付き書式ルール 1 種類</strong>で自動的に色づけする 3 つの方法を扱います。
+          <code>=$D6="完了"</code> の <code>$</code> がなぜその位置にあるのかから、ルールの管理・一括削除まで、
+          <strong>無料練習用ワークブック（.xlsx・シート 4 枚・ルール 10 個）</strong>でそのまま試せます。
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2027-01-02">2027年1月2日</time></span>
+          <span>約 13 分</span>
+          <span>Excel 2007+ · Excel 365 · Google スプレッドシート</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          条件付き書式は「表をおしゃれにする機能」ではなく、<strong>自分で決めた条件を Excel にずっと代わりに確認させておく仕組み</strong>です。
+          セルに直接色を塗ると値が変わっても色はそのままですが、条件付き書式は<strong>値が変わった瞬間に色も変わります。</strong>
+          一度設定しておけば、表を埋めている間にエラー・重複・超過を目ではなくルールが先に見つけてくれます。
+        </p>
+        <p>
+          この記事で扱う 3 つは、実務でいちばんよく使うパターンです。
+          ① 条件に合う<strong>行全体の色分け</strong>（<code>=$D6="完了"</code>）、② <strong>重複値の自動表示</strong>、
+          ③ <strong>予算オーバーの自動警告</strong>。3 つとも「数式を使用して、書式設定するセルを決定」1 種類で作ります。
+        </p>
+        <p>
+          練習用ワークブックはシート 4 枚、条件付き書式ルール 10 個、数式 37 個で構成しています。ルールの適用範囲・優先順位・数式・色を
+          ファイルから読み直し、セルごとに直接評価した結果と、独立した計算エンジンで計算した数式の結果を照合して
+          <strong>947 件の検証をすべて通過</strong>しました。名前・金額・日付はすべて架空の例です。
+        </p>
+
+        <div class="callout">
+          <span class="badge">まとめ</span>
+          <div>
+            <p><strong>① 行全体の色分け</strong> — 適用範囲 <code>A6:G17</code>、数式 <code>=$D6="完了"</code>。列は <code>$D</code> で固定し、行は相対参照なので 6 行目のルールが 7・8…行へそのまま下がります。</p>
+            <p><strong>② 重複値の表示</strong> — 行全体 <code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B$19,$B6)&gt;1)</code>、2 回目以降はコードのセルだけ <code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B6,$B6)&gt;1)</code>。</p>
+            <p><strong>③ 予算オーバー警告</strong> — ステータス列（F）を数式で作り、<code>=AND($B6&gt;0,$C6&gt;$B6)</code> を赤 · <code>=AND($B6&gt;0,$E6&gt;=0.9,$C6&lt;=$B6)</code> を黄 · E 列にデータ バー。</p>
+            <p><strong>例の結果</strong> — 予算 128,000 円 のうち 120,200 円 を使用（93.9%）: <strong>2 項目 超過 · 5 項目 注意 · 3 項目 正常</strong>、結果の 1 行は<strong>「予算内 — 7,800 円 残り(6.1% 余裕)」</strong>。</p>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">conditional-formatting-practice-ja.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 19 KB · シート 4 枚 · 条件付き書式ルール 10 個 · 数式 37 個 · マクロなし</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/conditional-formatting-practice-ja.xlsx" download>
+              <span aria-hidden="true">⬇</span> 無料練習用ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="basics"><span class="num">1</span>条件付き書式はどこにあり、どう設定するか — 4 ステップと <code>$</code> の意味</h2>
+        <p>
+          リボンの <strong>ホーム &gt; 条件付き書式 &gt; 新しいルール</strong> を押すと、ルールの種類がいくつか出ます。
+          「セルの強調表示ルール」は大小比較などの単純な比較用で、別シートの列を基準にしたり条件を 2 つ組み合わせたりするときは、
+          いちばん下の<strong>「数式を使用して、書式設定するセルを決定」</strong>を選びます。この記事の 3 つのルールはすべてこの方式です。
+        </p>
+        <ol class="steps">
+          <li><strong>適用範囲を先に選びます</strong> — 行全体を塗る表のデータ範囲を指定します（例: <code>A6:G17</code>）。見出し行は含めず、範囲の<strong>先頭行</strong>が数式の行と一致している必要があります。</li>
+          <li><strong>ホーム &gt; 条件付き書式 &gt; 新しいルール &gt; 「数式を使用して、書式設定するセルを決定」</strong> — プレビューに、数式が真になる範囲が表示されます。</li>
+          <li><strong>数式を入力します</strong> — <code>=$D6="完了"</code>。先頭の等号（<code>=</code>）を必ず入れ、文字は半角の二重引用符（<code>"</code>）で囲みます。日本語入力の全角引用符（“ ”）を入れるとルールが動きません。</li>
+          <li><strong>書式 &gt; 塗りつぶしで色を選び OK</strong> — あとから ホーム &gt; 条件付き書式 &gt; <strong>ルールの管理</strong> で順序と適用範囲を直せます。</li>
+        </ol>
+        <p>
+          ここがこの記事でいちばん大事な部分です。条件付き書式の数式のセル番地は、<strong>適用範囲の左上のセルを基準に書く</strong>と考えます。
+          適用範囲が <code>A2:G100</code> なら数式も 2 行目基準の <code>=$D2="完了"</code>、<code>A6:G17</code> なら 6 行目基準の <code>=$D6="完了"</code> です。
+          この記事の例は、タイトルと案内が 1〜4 行目、見出しが 5 行目、データが 6 行目から始まるので <code>=$D6</code> を使います。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ルールの数式</th><th>範囲内で動くもの</th><th>結果</th><th>使いどころ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>=D6="完了"</code></td><td>行も列も動く</td><td>セルごとに自分の位置が基準</td><td>そのセルだけ色づけ（例: D 列のステータスのみ）</td></tr>
+              <tr class="is-match"><td><code>=$D6="完了"</code></td><td>行だけ動き、D 列は固定</td><td>すべての列が同じ行の D 列を見る</td><td>行全体の色分け（この記事の基本形）</td></tr>
+              <tr><td><code>=D$6="完了"</code></td><td>列だけ動き、6 行目は固定</td><td>すべての行が同じ列の 6 行目を見る</td><td>列全体の色分け（見出し基準）</td></tr>
+              <tr><td><code>=$D$6="完了"</code></td><td>何も動かない</td><td>すべてのセルが D6 だけを見る</td><td>特定の 1 セルと比較（基準値セル）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 1. <code>$</code> の位置が「範囲内で動くもの」を決めます — 行全体の色分けは <code>=$D6</code> のように列だけ固定します</p>
+        <p>
+          まとめると、<code>$</code> は<strong>その直後の列（または行）を固定</strong>します。固定されていない部分だけが、範囲の次のセルへ移るときに 1 つずつ動きます。
+          <code>=D6="完了"</code> を <code>A6:G17</code> に設定すると、A 列は A6、B 列は B6、C 列は C6 を見るので、見当違いのセルが塗られます。
+          逆に <code>=$D$6</code> のように行まで固定すると、すべての行が 6 行目の D 列だけを見るため、先頭行が「完了」のときに下の 12 行が全部緑になる——
+          よくある失敗はこれが原因です。
+        </p>
+        <p>
+          性質も 2 つ覚えておきましょう。1 つめ、<strong>条件付き書式はセルに直接付けた背景色・文字色の上に重ねて表示されます。</strong>
+          例の D 列のステータスはもともと青い入力セルですが、ステータスを「完了」に変えるとルールの緑がその上に見えます。
+          2 つめ、ルールが複数あって同じセルで重なるときは<strong>優先順位が上（数字が小さい）ルールが勝ちます。</strong>
+          「次を満たす場合は停止」をオンにすると、そのルールが成立した時点で下のルールは評価されません。
+        </p>
+
+        <h2 id="row"><span class="num">2</span>① 条件に合う行をまるごと色分け — <code>=$D6="完了"</code></h2>
+        <p>
+          いちばんよく使う形です。タスク一覧の<strong>ステータス（D 列）</strong>が「完了」ならその行全体を緑、「遅延」なら赤、
+          「進行中」なら青、「保留」ならグレーに塗ります。ステータスのセルを 1 つ変えるだけで、その行の期限・担当・メモが同じ色でまとまり、
+          表を眺めたときにどこまで終わったかがすぐ分かります。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/conditional-formatting-row-duplicate-ja.png"
+               alt="上: 2_行全体の色分け シート — ステータス列の値によって完了の行は緑、進行中の行は青、遅延の行は赤、保留の行はグレーで A:G 全体が塗られ、D11 が選択されて数式バーに「遅延」が見える。下: 3_重複値 シート — A-1042 と A-1055 が出てくる行が黄色、2 回目以降のコードのセル B11・B14・B17 が赤で、空白の 18・19 行目は白のまま。各シートの下に条件付き書式ルールの管理パネルが付いている。"
+               width="3000" height="4310" loading="lazy">
+          <figcaption>図 1. 上 — ① 行全体の色分け（2_行全体の色分け、ルール 4 個・適用範囲 A6:G17）。下 — ② 重複値の表示（3_重複値、ルール 2 個）。各シートの下の「ルールの管理」パネルが、実際の優先順位・数式・適用範囲・色を示します。</figcaption>
+        </figure>
+
+        <h3>ルール 4 個 — 同じ数式の文字だけを変えます</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>優先順位</th><th>ルール</th><th>数式</th><th>適用範囲</th><th>書式</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>遅延</td><td><code>=$D6="遅延"</code></td><td>A6:G17</td><td>塗り #FEE2E2 · 文字 #991B1B</td></tr>
+              <tr><td>2</td><td>完了</td><td><code>=$D6="完了"</code></td><td>A6:G17</td><td>塗り #D1FAE5 · 文字 #065F46</td></tr>
+              <tr><td>3</td><td>進行中</td><td><code>=$D6="進行中"</code></td><td>A6:G17</td><td>塗り #DBEAFE · 文字 #1D4ED8</td></tr>
+              <tr><td>4</td><td>保留</td><td><code>=$D6="保留"</code></td><td>A6:G17</td><td>塗り #E2E8F0 · 文字 #475569</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 2. 2_行全体の色分け のルール 4 個 — 4 つとも適用範囲と <code>$D6</code> の構造が同じで、比べる文字だけが違います</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_行全体の色分け!A6:G17 · 条件付き書式ルール 4 個</span></div>
+          <pre><code><span class="tok-cmt">2_行全体の色分け!A6:G17  適用範囲(行全体 A:G)</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"遅延"</span>      <span class="tok-cmt">→ 塗り #FEE2E2 · 文字 #991B1B</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"完了"</span>      <span class="tok-cmt">→ 塗り #D1FAE5 · 文字 #065F46</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"進行中"</span>    <span class="tok-cmt">→ 塗り #DBEAFE · 文字 #1D4ED8</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"保留"</span>      <span class="tok-cmt">→ 塗り #E2E8F0 · 文字 #475569</span></code></pre>
+        </div>
+
+        <p>
+          4 つのルールが比べる文字は「遅延・完了・進行中・保留」で互いに排他なので、順序が結果を変えることはありません。
+          ただしルールを後から増やしていくと重なる場合が出るので、ルールの管理では見やすいように
+          <strong>遅延(1) → 完了(2) → 進行中(3) → 保留(4)</strong> の順に並べています。例のデータ 12 件の結果は次のとおりで、
+          この値はワークブックのルール数式をセルごとに評価した結果と一致します。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ステータス（D 列）</th><th>塗られる行</th><th>件数</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>完了 → 緑</td><td>6 · 7 · 13 · 14 · 17 行目</td><td>5</td></tr>
+              <tr><td>進行中 → 青</td><td>8 · 9 · 10 行目</td><td>3</td></tr>
+              <tr><td>遅延 → 赤</td><td>11 · 12 行目</td><td>2</td></tr>
+              <tr><td>保留 → グレー</td><td>15 · 16 行目</td><td>2</td></tr>
+              <tr class="is-match"><th>合計</th><td>12 行すべてがステータス別の色になる</td><td>12</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 3. 2_行全体の色分け の例 — D6:D17 を変えると、同じ行の A:G の色がすぐ追従します</p>
+
+        <h3>1 つのセルだけ塗る場合と、行全体を塗る場合</h3>
+        <p>
+          「ステータスのセルだけ色づけたい」なら、適用範囲を <code>D6:D17</code> にして、数式も <code>=D6="完了"</code> のように列の固定を外します。
+          この場合は各セルが自分自身と比べるので、1 列分のルールになります。逆に<strong>行全体</strong>を塗るには、適用範囲を
+          <code>A6:G17</code> のように複数の列にまたがらせ、数式の列を <code>$D</code> で固定します。この違いを知っておけば、
+          「なぜか変な列が塗られる」という問題は起きません。
+        </p>
+
+        <h3>条件を 2 つにする、2 つのステータスを同じ色にする</h3>
+        <p>
+          <code>AND</code> と <code>OR</code> を使えば条件はいくつでも増やせます。たとえば「進行中で、かつ期限が 12 月 31 日以前の行」は
+          日付比較を一緒に入れ、「遅延または保留はどちらも赤」のように 2 つのステータスをまとめることもできます。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_行全体の色分け!バリエーション 3 つ</span></div>
+          <pre><code><span class="tok-cmt">条件 2 つ(進行中で、期限が 12/31 以前)</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"進行中"</span>, <span class="tok-ref">$E6</span><span class="tok-op">&lt;=</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">31</span>))
+
+<span class="tok-cmt">2 つのステータスを 1 色に(遅延または保留)</span>
+<span class="tok-op">=</span><span class="tok-fn">OR</span>(<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"遅延"</span>, <span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"保留"</span>)
+
+<span class="tok-cmt">1 セルだけ(D 列のみ) — 適用範囲 D6:D17</span>
+<span class="tok-op">=</span><span class="tok-ref">D6</span><span class="tok-op">=</span><span class="tok-str">"完了"</span></code></pre>
+        </div>
+        <p>
+          ステータス列にドロップダウンを付けておけば入力ミスがなくなります。<strong>データ &gt; データの入力規則 &gt; リスト</strong> で
+          <code>完了,進行中,遅延,保留</code> を入れると、セルを選ぶと矢印が出て、条件付き書式の文言と値がずれることがなくなります。
+          例のワークブックでは D6:D17（ステータス）と F6:F17（優先度）に同じドロップダウンが設定されています。なお「進行中」と「進行 中」は
+          空白が違うと別の文字として扱われるので、ルール数式の文言はドロップダウンのリストと<strong>1 文字まで同じ</strong>にしてください。
+          ドロップダウン リストの作り方と、選んだ値の連動（XLOOKUP・INDIRECT の連動ドロップダウン）は
+          <a href="/sheetlab/ja/posts/dropdown-list-dependent-validation.html">第 5 回</a>で手順ごとに扱っています。
+        </p>
+
+        <h2 id="duplicate"><span class="num">3</span>② 重複値の自動表示 — 標準機能と COUNTIF の数式ルール</h2>
+        <p>
+          名簿・申請コード・入金確認表では、同じ値が 2 回入っていること自体が誤りです。Excel には重複を塗る標準機能がありますが、
+          <strong>行全体を塗る、あるいは「2 回目以降だけ」を区別するには数式ルールが必要</strong>です。例のシートは申請コード台帳 12 件に
+          空白行を 2 つ（18〜19 行目）加えて、空白のセルが塗られないことも見せています。
+        </p>
+
+        <h3>標準の「重複する値」— 3 秒でできるが限界があります</h3>
+        <p>
+          範囲（<code>B6:B19</code>）を選び、<strong>ホーム &gt; 条件付き書式 &gt; セルの強調表示ルール &gt; 重複する値</strong> を押すと、
+          同じ値が 2 回以上出てくるセルが一斉に赤くなります。速くて簡単ですが、① <strong>そのセルだけ</strong>が塗られて同じ行の申請者・金額はそのまま、
+          ② 1 回目と 2 回目以降を区別できない、③ 別の表と照合したり 2 列を組み合わせた基準で重複を見ることはできません。
+        </p>
+
+        <h3>数式ルール 2 個 — 行全体を黄色、2 回目以降はコードのセルを赤</h3>
+        <p>
+          重複の判定は <code>COUNTIF</code> で行います。<code>COUNTIF(範囲, 値)</code> は範囲の中でその値が何回出てくるかを数えるので、
+          結果が 1 より大きければ重複です。ここに <code>$B6&lt;&gt;""</code>（空白の保護）を <code>AND</code> で添えて、空白行が条件に引っかからないようにします。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>3_重複値!B6:B19 · A6:F19 · 条件付き書式ルール 2 個</span></div>
+          <pre><code><span class="tok-cmt">B6:B19(コードのセル) · 優先順位 1 — 2 回目以降を赤</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&lt;&gt;</span><span class="tok-str">""</span>, <span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$B$6</span>:<span class="tok-ref">$B6</span>, <span class="tok-ref">$B6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>)    <span class="tok-cmt">→ 塗り #FEE2E2 · 文字 #991B1B 太字</span>
+
+<span class="tok-cmt">A6:F19(行全体) · 優先順位 2 — 重複なら黄色</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&lt;&gt;</span><span class="tok-str">""</span>, <span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$B$6</span>:<span class="tok-ref">$B$19</span>, <span class="tok-ref">$B6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>)  <span class="tok-cmt">→ 塗り #FEF3C7 · 文字 #92400E</span></code></pre>
+        </div>
+        <p>
+          2 つの数式の違いは<strong>COUNTIF の範囲の終わり</strong>だけです。行全体のルールは <code>$B$6:$B$19</code> のように両端を <code>$</code> で固定し、
+          どの行から見ても表全体を数えます。一方、コードのセルのルールは終わりを <code>$B6</code>（行だけ相対参照）にして、
+          現在の行までを数えます — 6 行目では <code>B6:B6</code>、11 行目では <code>B6:B11</code>。そのため 1 回目の出現は 1（&gt;1 は偽）、
+          2 回目以降は 2 以上（&gt;1 が真）となり、<strong>2 回目以降だけ</strong>が赤くなります。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>申請コード（B 列）</th><th>出現する行</th><th>行全体が黄色</th><th>2 回目以降コードのセルが赤</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td>A-1042</td><td>7 · 11 · 17 行目（3 回）</td><td>7 · 11 · 17 行目</td><td>11 · 17 行目（B11, B17）</td></tr>
+              <tr class="is-match"><td>A-1055</td><td>9 · 14 行目（2 回）</td><td>9 · 14 行目</td><td>14 行目（B14）</td></tr>
+              <tr><td>残り 7 つのコード</td><td>それぞれ 1 回</td><td>—</td><td>—</td></tr>
+              <tr><td>（空白行）</td><td>18 · 19 行目</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 4. 3_重複値 の例 — 重複コードがある 5 行（7・9・11・14・17 行目）が黄色、そのうち 2 回目以降の 11・14・17 行目のコードのセルが赤</p>
+        <p>
+          ここでは順序も重要です。2 つのルールは重複した行の B 列のセルで重なるので、<strong>コードのセルのルールが優先順位 1</strong>（上）でないと、
+          赤が黄色に負けて見えません。順序が逆だと重複行はすべて黄色だけになり、赤いコードのセルは出ません。
+          ルールの管理で「↑」ボタンを使ってコードのセルのルールを上に上げてください。
+        </p>
+
+        <h3>応用 — 別の表と照合、2 列の組み合わせ、大文字小文字</h3>
+        <ul>
+          <li><strong>別の表にある値を見つける</strong> — <code>=COUNTIF($E$6:$E$20,$B6)&gt;0</code>。B 列の値が E6:E20 の名簿に 1 つでもあれば真になり、「すでに登録済みの値」を表示できます。</li>
+          <li><strong>2 列を組み合わせた基準</strong> — <code>=COUNTIFS($B$6:$B$19,$B6,$D$6:$D$19,$D6)&gt;1</code>。「同じコード + 同じ日付」のように 2 つの条件がそろった行だけを重複と見なします。</li>
+          <li><strong>大文字小文字を区別する</strong> — COUNTIF は英字の大文字小文字を区別しません。<code>abc</code> と <code>ABC</code> を別物として扱うには <code>=SUMPRODUCT(--EXACT($B$6:$B$19,$B6))&gt;1</code> のように EXACT を使います。</li>
+          <li><strong>末尾の空白</strong> — 別のシステムからコピーした値は末尾に空白が付いて重複と判定されないことがあります。<code>TRIM</code> で整えた値を使うか、<code>COUNTIF($B$6:$B$19,TRIM($B6))&gt;1</code> のように比較してください。</li>
+        </ul>
+
+        <h2 id="budget"><span class="num">4</span>③ 予算オーバーの自動警告 — ステータス列・色のルール・データ バー</h2>
+        <p>
+          予算表は「使いすぎたかどうか」を毎回わり算で確認するのが面倒になります。この例は<strong>計算は数式が、色は条件付き書式が</strong>
+          受け持つ分担で作ります。項目 10 個の予算・支出を青いセルに入れると、残り（D 列）、使用率（E 列）、ステータス（F 列）、合計行、
+          結果の 1 行が自動で埋まり、支出が予算を超えた行は赤、90% 以上の行は黄色になります。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/conditional-formatting-budget-alert-ja.png"
+               alt="4_予算オーバー警告 シート: 食費(106.3%)とカフェ・間食(108.1%)の行が赤、90% 以上の行が黄色で、使用率の列にデータ バーが描かれている。合計行は 128,000 円 のうち 120,200 円(93.9%)で黄色、結果の 1 行に「予算内 — 7,800 円 残り(6.1% 余裕)」、項目のまとめに「2項目 超過 · 5項目 注意 · 3項目 正常」が出て、F6 が選択されて数式バーに IF 数式が見える。下にルールの管理パネルがあり 4 つのルールを示している。"
+               width="3000" height="2236" loading="lazy">
+          <figcaption>図 2. 4_予算オーバー警告 — F6 が選択され、数式バーにステータスの数式が出ています。超過 2 行は赤、注意 5 行と合計行は黄色、E 列には使用率のデータ バー。</figcaption>
+        </figure>
+
+        <h3>ステップ 1 — 計算は数式に: 残り・使用率・ステータス</h3>
+        <p>
+          条件をすべて条件付き書式に入れようとせず、表の右側に<strong>計算列を 3 つ</strong>先に作ります。計算列があれば条件付き書式の数式は短くなり、
+          並べ替え・フィルター・<code>COUNTIF</code> の集計にもそのまま使えます。条件付き書式は色を塗るだけで、フィルターや並べ替えには使えないからです。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_予算オーバー警告!D6 · E6 · F6</span></div>
+          <pre><code><span class="tok-cmt">D6 残り</span>      <span class="tok-op">=</span><span class="tok-ref">B6</span><span class="tok-op">-</span><span class="tok-ref">C6</span>                        <span class="tok-cmt">→ マイナスなら超過額</span>
+<span class="tok-cmt">E6 使用率</span>     <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">C6</span><span class="tok-op">/</span><span class="tok-ref">B6</span>, <span class="tok-num">0</span>)          <span class="tok-cmt">→ 予算 0 なら 0%(#DIV/0! 防止)</span>
+<span class="tok-cmt">F6 ステータス</span>  <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">B6</span><span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">""</span>,<span class="tok-fn">IF</span>(<span class="tok-ref">C6</span><span class="tok-op">&gt;</span><span class="tok-ref">B6</span>,<span class="tok-str">"超過"</span>,<span class="tok-fn">IF</span>(<span class="tok-ref">E6</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>,<span class="tok-str">"注意"</span>,<span class="tok-str">"正常"</span>)))</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>セル</th><th>数式</th><th>何をするか</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>D6</code></td><td><code>=B6-C6</code></td><td>残りの予算 — マイナスはその分の超過</td></tr>
+              <tr><td><code>E6</code></td><td><code>=IF(B6&gt;0,C6/B6,0)</code></td><td>使用率 — 予算が 0 なら 0% にして #DIV/0! を防ぐ</td></tr>
+              <tr><td><code>F6</code></td><td><code class="wrap">=IF(B6=0,"",IF(C6&gt;B6,"超過",IF(E6&gt;=0.9,"注意","正常")))</code></td><td>ステータスの文言 — フィルター・並べ替え・件数集計用</td></tr>
+              <tr><td><code>B16</code> · <code>C16</code></td><td><code>=SUM(B6:B15)</code> · <code>=SUM(C6:C15)</code></td><td>予算・支出の合計</td></tr>
+              <tr><td><code>D16</code></td><td><code>=B16-C16</code></td><td>合計の残り</td></tr>
+              <tr><td><code>E16</code></td><td><code>=IF(B16&gt;0,C16/B16,0)</code></td><td>全体の使用率</td></tr>
+              <tr><td><code>F16</code></td><td><code class="wrap">=IF(B16=0,"",IF(C16&gt;B16,"超過",IF(E16&gt;=0.9,"注意","正常")))</code></td><td>合計のステータス — 合計行の条件付き書式と同じ基準</td></tr>
+              <tr class="is-match"><td><code>B18</code> · <code>B19</code></td><td>結果の 1 行 · 項目のまとめ</td><td>「予算内 — 7,800 円 残り(6.1% 余裕)」のような文章</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 5. 4_予算オーバー警告 の計算列 — 数式セルは全部で 37 個、独立したエンジンでエラーなく計算できることを確認しました</p>
+
+        <h3>ステップ 2 — 色は条件付き書式に: ルール 4 個</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>優先順位</th><th>条件</th><th>数式</th><th>適用範囲</th><th>書式</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>支出 &gt; 予算（超過）</td><td><code>=AND($B6&gt;0,$C6&gt;$B6)</code></td><td>A6:F15</td><td>塗り #FEE2E2 · 文字 #991B1B 太字</td></tr>
+              <tr><td>2</td><td>90% 以上（超過前）</td><td><code>=AND($B6&gt;0,$E6&gt;=0.9,$C6&lt;=$B6)</code></td><td>A6:F15</td><td>塗り #FEF3C7 · 文字 #92400E</td></tr>
+              <tr><td>3</td><td>使用率のバー</td><td>データ バー · 最小 0 · 最大 1(100%)</td><td>E6:E15</td><td>バーの色 #10B981</td></tr>
+              <tr><td>4</td><td>合計が 90% 以上</td><td><code>=AND($B$16&gt;0,$E$16&gt;=0.9)</code></td><td>A16:F16</td><td>塗り #FEF3C7 · 文字 #92400E</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 6. 4_予算オーバー警告 のルール 4 個 — 超過行は赤、90% 以上は黄色、E 列はデータ バー、合計行は絶対参照 <code>$B$16</code>・<code>$E$16</code> で別に判定</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_予算オーバー警告!条件付き書式ルール 4 個</span></div>
+          <pre><code><span class="tok-cmt">A6:F15 · 1 超過</span>     <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$C6</span><span class="tok-op">&gt;</span><span class="tok-ref">$B6</span>)         <span class="tok-cmt">→ 赤 #FEE2E2 / #991B1B</span>
+<span class="tok-cmt">A6:F15 · 2 注意</span>     <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$E6</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>, <span class="tok-ref">$C6</span><span class="tok-op">&lt;=</span><span class="tok-ref">$B6</span>)   <span class="tok-cmt">→ 黄 #FEF3C7 / #92400E</span>
+<span class="tok-cmt">A16:F16 · 4 合計</span>    <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B$16</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$E$16</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>)       <span class="tok-cmt">→ 合計行が黄色</span>
+<span class="tok-cmt">E6:E15 · 3 バー</span>    データ バー · 最小 0 · 最大 1(100%)      <span class="tok-cmt">→ #10B981</span></code></pre>
+        </div>
+        <p>
+          ルールをこう分けた理由は 3 つあります。1 つめ、赤・黄の両方に <code>$B6&gt;0</code> を付けて<strong>予算が 0 の行や空白の行は警告しない</strong>ようにしました。
+          予算だけ残した空白行が 0%・超過に見えることはありません。2 つめ、黄色のルールに <code>$C6&lt;=$B6</code> も添えて<strong>すでに超過した行が黄色で上書きされない</strong>ようにしました
+          （超過した行はどの書き方をしても <code>E6&gt;1</code> なので 90% の条件にも当てはまってしまいます）。3 つめ、合計行は範囲が別なので、適用範囲 <code>A16:F16</code> と
+          絶対参照 <code>$B$16</code>・<code>$E$16</code> で書きます — 範囲内で別の行に下がらないので、行も <code>$</code> で固定します。
+        </p>
+        <p>
+          <strong>100% の境界値</strong>にも注目してください。住居・管理費（25,000 円）と健康・運動（12,000 円）は予算と支出がちょうど同じで 100.0% です。
+          赤のルールは <code>$C6&gt;$B6</code>（超過）なので同じときは当てはまらず、黄色のルールの <code>$E6&gt;=0.9</code> に引っかかって「注意」で残ります。
+          「予算をちょうど使い切った」と「超えた」を分けて見せたいなら、この <code>&gt;</code> と <code>&gt;=</code> の違いをそのままにしておけばよいです。
+        </p>
+        <p>
+          <strong>データ バー</strong>は <code>E6:E15</code> だけに設定し、使用率がどれだけ埋まったかをバーの長さで示します。ホーム &gt; 条件付き書式 &gt; データ バーで色を選び、
+          ルールから作るときは新しいルールの一覧で「データ バー」を選びます。最小 0・最大 1(100%) に固定したので、100% が満杯のバーになり、
+          106%・108% のように超えた値は満杯のまま描かれます。最大値を固定しない（自動）と、表の中の最大値に合わせて長さが変わり、
+          「どれだけ埋まったか」を直感的に比べにくくなります。
+        </p>
+
+        <h3>ステップ 3 — 結果の 1 行と項目のまとめ</h3>
+        <p>
+          最後に合計行の下へ文章を 2 つ添えました。合計の支出が合計の予算を超えれば「予算超過 …円 — 支出を減らしましょう」、
+          そうでなければ残りと余裕の割合を示します。項目のまとめは <code>COUNTIF</code> でステータス（F 列）の件数を数えます。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_予算オーバー警告!B18 · B19</span></div>
+          <pre><code><span class="tok-cmt">B18 結果の 1 行</span>  <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">C16</span><span class="tok-op">&gt;</span><span class="tok-ref">B16</span>,
+                 <span class="tok-str">"予算超過 "</span><span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-ref">C16</span><span class="tok-op">-</span><span class="tok-ref">B16</span>,<span class="tok-str">"#,##0"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"円 — 支出を減らしましょう"</span>,
+                 <span class="tok-str">"予算内 — "</span><span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-ref">B16</span><span class="tok-op">-</span><span class="tok-ref">C16</span>,<span class="tok-str">"#,##0"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"円 残り("</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-fn">IF</span>(<span class="tok-ref">B16</span><span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-num">0</span>,<span class="tok-num">1</span><span class="tok-op">-</span><span class="tok-ref">E16</span>),<span class="tok-str">"0.0%"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" 余裕)"</span>)
+<span class="tok-cmt">B19 項目のまとめ</span> <span class="tok-op">=</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"超過"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"項目 超過 · "</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"注意"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"項目 注意 · "</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"正常"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"項目 正常"</span></code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>項目</th><th>予算</th><th>支出</th><th>残り</th><th>使用率</th><th>ステータス</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>食費</td><td>35,000円</td><td>37,200円</td><td>-2,200円</td><td>106.3%</td><td class="no">超過</td></tr>
+              <tr><td>交通・通信</td><td>18,000円</td><td>16,800円</td><td>1,200円</td><td>93.3%</td><td>注意</td></tr>
+              <tr><td>住居・管理費</td><td>25,000円</td><td>25,000円</td><td>0円</td><td>100.0%</td><td>注意</td></tr>
+              <tr><td>カフェ・間食</td><td>8,000円</td><td>8,650円</td><td>-650円</td><td>108.1%</td><td class="no">超過</td></tr>
+              <tr><td>ショッピング</td><td>10,000円</td><td>9,200円</td><td>800円</td><td>92.0%</td><td>注意</td></tr>
+              <tr><td>趣味・文化</td><td>6,000円</td><td>4,500円</td><td>1,500円</td><td>75.0%</td><td>正常</td></tr>
+              <tr><td>健康・運動</td><td>12,000円</td><td>12,000円</td><td>0円</td><td>100.0%</td><td>注意</td></tr>
+              <tr><td>冠婚葬祭・贈り物</td><td>5,000円</td><td>2,000円</td><td>3,000円</td><td>40.0%</td><td>正常</td></tr>
+              <tr><td>サブスク</td><td>4,000円</td><td>3,850円</td><td>150円</td><td>96.3%</td><td>注意</td></tr>
+              <tr><td>その他</td><td>5,000円</td><td>1,000円</td><td>4,000円</td><td>20.0%</td><td>正常</td></tr>
+              <tr class="is-match"><th>合計</th><td>128,000円</td><td>120,200円</td><td>7,800円</td><td>93.9%</td><td>注意</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 7. 4_予算オーバー警告 の例 — 超過 2 個（食費・カフェ・間食）、注意 5 個、正常 3 個 · 合計 93.9% で合計行も黄色</p>
+        <p>
+          例のように合計は予算内（93.9%）なのに 2 つの項目がすでに超えている場合、合計の 1 行だけを見ると「大丈夫」と錯覚しがちです。
+          そこで合計行には黄色（90% 以上）だけを設定し、<strong>項目ごとの赤</strong>と<strong>項目のまとめ</strong>を一緒に見せるようにしました。
+          合計の支出が合計の予算を超えれば、合計行は 90% の条件をそのまま満たして黄色のままですが、結果の 1 行は「予算超過 …円」に変わります。
+          合計行も赤にしたい場合は、同じ範囲 <code>A16:F16</code> に <code>=$C$16&gt;$B$16</code> のルールを優先順位 1 で 1 つ足せばよいです。
+        </p>
+
+        <h2 id="workbook"><span class="num">5</span>無料練習用ワークブックの構成と検証結果</h2>
+        <p>
+          下のファイル 1 つにこの記事のルールがすべて入っています。<strong>青いセルは入力</strong>、灰色のセルは数式で、ルールは各シートにすでに設定してあるので、
+          値を変えながら色が追従するのを確認してください。マクロはなく、Excel 2007 以降で開けます。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>シート</th><th>内容</th><th>ルール</th><th>変えてみる</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1_使い方</code></td><td>ルールの解答一覧 10 個 · 4 ステップ · <code>$</code> の早見表 · FAQ</td><td>—</td><td>読むだけ</td></tr>
+              <tr><td><code>2_行全体の色分け</code></td><td>タスク 12 件（A6:G17）、ステータス・優先度のドロップダウン</td><td>4 個</td><td>D6 のステータスを「完了」→「遅延」に</td></tr>
+              <tr><td><code>3_重複値</code></td><td>申請コード 12 件 + 空白行 2 つ（A6:F19）</td><td>2 個</td><td>B6 の A-1031 を A-1042 に</td></tr>
+              <tr class="is-match"><td><code>4_予算オーバー警告</code></td><td>生活費 10 項目 + 合計・結果の 1 行・項目のまとめ（A6:F15）</td><td>4 個</td><td>C11(趣味・文化)を 4,500 → 7,800 に</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 8. 練習用ワークブックのシート 4 枚 — 条件付き書式ルール 10 個（数式 9 個 + データ バー 1 個）、数式 37 個</p>
+        <ul class="dl-list">
+            <li><strong>B6 を A-1042 に変えると</strong> — 6 行目が黄色になり B7 が赤になります。A-1042 の「最初の 1 件」が 7 行目から 6 行目へ移り、7 行目はもう 2 回目ではなくなるからです。COUNTIF の範囲の終わりが行に合わせて動くことを目で確認できます。</li>
+            <li><strong>C11 を 7,800 円 に変えると</strong> — 趣味・文化が 130.0% になり、黄色から赤に変わって、項目のまとめは「3項目 超過 · 5項目 注意 · 2項目 正常」になります。全体の使用率は 123,500 / 128,000 = 96.5% で、合計行は黄色のままです。</li>
+            <li><strong>F6 を選ぶと</strong> — 数式バーに <code>IF(B6=0,"",IF(C6&gt;B6,"超過",…))</code> が出て、下のルールの管理パネルで 4 つのルールの優先順位・数式・適用範囲を確認できます。</li>
+        </ul>
+        <p>
+          検証は 3 つの方向から行いました。① ワークブックからルール 10 個の適用範囲・優先順位・数式・色を読み取り、期待値と 1 つずつ比較しました。
+          ② ルールの数式の文を直接評価する小さな計算機で、適用範囲の<strong>すべてのセル</strong>を検査し、どのセルがどのルールに当たるかを計算しました。
+          ③ シート 4 の数式 37 個は独立した計算エンジンで計算して Python のモデルと照合し、元のデータを含む 6 つのシナリオ（超過・予算 0 の境界・ちょうど 90%/100% の境界・ステータスの変更・コードの変更）を回しました。
+          結果は日本語版で<strong>947 件の検証 · 失敗 0 件</strong>、シート内の個人情報（メール・電話番号・マイナンバー・URL など）は 0 件です。
+        </p>
+        <p>
+          なお図 1・2 は、実際のワークブックの値・ルール・色を読み取って描いたシートのキャプチャです。ルールが適用された行の色は、Excel が条件付き書式を評価する方法
+          （適用範囲の左上のセルを基準に相対参照を移動し、優先順位の高いルールが上書きする）と同じ規則で計算して塗っています。
+        </p>
+
+        <h2 id="manage"><span class="num">6</span>ルールの管理・一括削除・実務のコツ</h2>
+        <h3>順序・範囲・停止を 1 画面で</h3>
+        <p>
+          <strong>ホーム &gt; 条件付き書式 &gt; ルールの管理</strong> を開くと、現在のシート（または選択範囲）のルールが優先順位の順に並びます。
+          上下の矢印で順序を変え、「適用先」の欄で適用範囲を直接直し、ルールをダブルクリックして数式・書式を編集します。
+          「次を満たす場合は停止」をオンにすると、そのルールが真のとき下のルールは評価されません。ルールが 10 個を超えたら、同じ種類はまとめるか、
+          適用範囲を整理しておくと管理しやすくなります。
+        </p>
+        <h3>ルールをまとめて消す — 「書式のクリア」とは別です</h3>
+        <p>
+          条件付き書式だけを消すには、<strong>ホーム &gt; 条件付き書式 &gt; ルールのクリア</strong> から「選択したセルのルールをクリア」または「シート全体のルールをクリア」を選びます。
+          テーブルの場合は「テーブルのルールをクリア」もあります。ホーム &gt; 編集 &gt; クリア &gt; 「書式のクリア」は条件付き書式だけでなく、
+          セルに直接付けた背景色・罫線・表示形式まで消えるので、ルールだけを消したいときは必ず「ルールのクリア」を使ってください。
+        </p>
+        <h3>実務のコツ 4 つ</h3>
+        <ul>
+          <li><strong>適用範囲は表の大きさに合わせる。</strong> 例のように <code>A6:G17</code> とします。<code>$A:$G</code> のように列全体に設定すると、下の空白行まで検査してファイルが重くなります。行を足す余裕を見て少し広め（<code>A6:G100</code>）に取るのも手です — 空白行は <code>$B6&lt;&gt;""</code> のような条件が除いてくれます。</li>
+          <li><strong>行を挿入したときや、別のシートへコピーしたときはルールの管理で確認。</strong> 表の中に行を挿入すれば適用範囲も広がりますが、セルをコピーして別の場所へ貼り付けると、ルールの相対参照が新しい位置基準にずれます。書式も移したいときは「書式のみ貼り付け」を使い、別シートにはルールの管理の「適用先」に範囲を追加するか、ルールをもう一度作る方が安全です。</li>
+          <li><strong>1 つのルールを複数の範囲に。</strong> 同じルールを 2 か所に設定したいときは、ルールを作る前に Ctrl を押しながら複数の範囲を選ぶか、ルールの管理の「適用先」に範囲をカンマでつないで書きます（例: <code>A6:G17,B6:B19</code>）。</li>
+          <li><strong>Google スプレッドシートへ移すとき。</strong> 表示形式 &gt; 条件付き書式 &gt; 条件付き書式ルールを追加 で範囲を選び、「カスタム数式」に同じ数式を入れます。COUNTIF・AND・IF はそのまま動き、ルールは上から下へ評価され、「次を満たす場合は停止」が Excel の「次を満たす場合は停止」に当たります。データ バーは「バー」タブで最小 0・最大 1 に固定します。ただしファイルをそのままアップロードすると列幅・ドロップダウン・色が一部変わるので、ルールの管理画面で一度確認してください。</li>
+        </ul>
+
+        <h2 id="mistakes"><span class="num">7</span>よくある失敗 6 つ</h2>
+        <h3>① 適用範囲と数式の先頭行が違う</h3>
+        <p>
+          範囲を <code>A6:G17</code> にしたのに数式を <code>=$D2="完了"</code> と書くと、6 行目は D2 を、7 行目は D3 を見ます。結果が 1 行ずつずれます。
+          範囲の先頭行が 6 行目なら、数式の行番号も 6 でなければなりません。
+        </p>
+        <h3>② 行まで <code>$</code> で固定した</h3>
+        <p>
+          <code>=$D$6="完了"</code> と書くと、すべての行が 6 行目の D 列だけを見ます。先頭行が「完了」なら下の行が全部緑になったり、
+          逆に先頭行が「進行中」ならステータスを変えても 1 行目しか色が変わりません。行全体の色分けは <code>=$D6</code> のように列だけを固定します。
+        </p>
+        <h3>③ 引用符が全角になっている</h3>
+        <p>
+          数式の文字は半角の二重引用符で囲む必要があります。日本語入力のまま <code>“完了”</code> のように入れると、Excel がルールを受け付けないか、
+          別の文字として扱います。ルールの管理で数式を開き直し、引用符の形から確認してください。
+        </p>
+        <h3>④ ドロップダウンの値とルールの文言が 1 文字違う</h3>
+        <p>
+          リストに「進行中」があるのに、ルールは「進行 中」を比べていると永遠に成立しません。空白・全角半角（Excel は英字の大文字小文字は区別しませんが、
+          空白は区別します）を値とまったく同じにそろえるのがもっとも安全です。
+        </p>
+        <h3>⑤ 空白の保護を忘れた</h3>
+        <p>
+          <code>AND($B6&lt;&gt;"", …)</code> なしで <code>COUNTIF($B$6:$B$19,$B6)&gt;1</code> だけを書くと、空白行では COUNTIF が空白セルの件数を数えて
+          1 より大きくなり、空白行まで黄色く塗られます。例の 18〜19 行目のように、表の末尾に空白行が残る場合は必ず空白の条件を添えてください。
+          予算ルールの <code>$B6&gt;0</code> も同じ役割です。
+        </p>
+        <h3>⑥ 重なるルールの順序を変えていない</h3>
+        <p>
+          重複コードの「2 回目以降を赤」が行全体の「黄色」より下にあると、黄色が上から塗って赤が見えません。重なるルールがあるなら、
+          ルールの管理で優先順位を上げるか、そもそも排他的な条件（例: 黄色のルールで <code>$E6&gt;=0.9</code> の代わりに望む範囲を正確に書く）に変えてください。
+          条件が排他的なら順序を気にしなくて済みます。
+        </p>
+
+        <h2 id="related"><span class="num">8</span>続けて読む: 第 5 回 ドロップダウン・第 1〜2 回・家計簿テンプレート</h2>
+        <p>
+          条件付き書式は「すでにある表を自動で点検する」道具です。表を作る側は SheetLab の前のガイドが続きます —
+          条件に合う値を取ってくる XLOOKUP、月別の合計を出す SUMIFS、そしてこの記事のステータス ドロップダウンを拡張する第 5 回です。
+        </p>
+        <div class="callout">
+          <span class="badge">第 5 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/dropdown-list-dependent-validation.html">Excel ドロップダウン リスト + 連動の実践 3 パターン（データの入力規則・連動ドロップダウン・入力フォーム）</a></strong> — この記事のステータス ドロップダウンを拡張し、選んだ値でコード・勘定科目を自動入力（XLOOKUP）、大分類→小分類の連動ドロップダウン（INDIRECT + 名前の定義）、入力フォームの検証まで。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">第 1 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/xlookup-multi-criteria.html">Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】</a></strong> — 左側の列の参照、<code>(条件1)*(条件2)</code> の複数条件検索、INDEX/MATCH の互換数式と注文表のサンプル。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">第 2 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html">SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法</a></strong> — 月 × カテゴリの集計表、件数・構成比、日付範囲の条件と支出 20 件のサンプル。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">テンプレート</span>
+          <div>
+            <p><strong>この予算オーバー警告を実際の家計簿で使いたいなら</strong> — SheetLab の<strong>2027 家計簿</strong>テンプレート（Excel・Google スプレッドシート、自動計算）には使用率の色警告と月別集計が入っています。Kmong で<strong>「시트랩웍스」</strong>を検索すると確認できます。</p>
+          </div>
+        </div>
+
+        <h2 id="faq">よくある質問</h2>
+        <div class="faq">
+          <details>
+            <summary>数式を使う条件付き書式はどのバージョンから使えますか？</summary>
+            <div class="faq-body">Excel 2007 以降、Microsoft 365、Google スプレッドシート、LibreOffice Calc のいずれでも、この記事のルール（比較演算・AND・OR・COUNTIF）はそのまま動きます。データ バーとルールの優先順位も同じ機能があります。</div>
+          </details>
+          <details>
+            <summary>行全体ではなく 1 つのセルだけが色づくときは何を確認しますか？</summary>
+            <div class="faq-body">3 つを確認してください。① 適用範囲が <code>A6:G17</code> のように行の列全体をまたいでいるか ② 数式で基準となる列を <code>$D6</code> のように <code>$</code> で固定しているか（<code>=D6</code> と書くとセルごとに別の列を見ます）③ 適用範囲の先頭行（6 行目）と数式の行番号（6）が一致しているか。</div>
+          </details>
+          <details>
+            <summary>Google スプレッドシートでも同じルールが使えますか？</summary>
+            <div class="faq-body">はい。表示形式 &gt; 条件付き書式 &gt; 条件付き書式ルールを追加 で範囲を <code>A6:G17</code> にし、「カスタム数式」に <code>=$D6="完了"</code> を入れれば同じです。COUNTIF や AND もそのまま動き、ルールは上から順に評価され、「次を満たす場合は停止」で優先順位を決めます。</div>
+          </details>
+          <details>
+            <summary>条件付き書式のルールをまとめて消すには？</summary>
+            <div class="faq-body">ホーム &gt; 条件付き書式 &gt; ルールのクリア から「選択したセルのルールをクリア」または「シート全体のルールをクリア」を選びます。セルに直接付けた背景色・文字色まで消える「書式のクリア」とは別のメニューです。</div>
+          </details>
+          <details>
+            <summary>重複値のうち 2 回目以降だけを目立たせるには？</summary>
+            <div class="faq-body">COUNTIF の範囲の終わりを行に合わせて広がる相対参照にします。<code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B6,$B6)&gt;1)</code> とすれば、1 回目は 1 と数えられて外れ、2 回目以降だけが真になります。このルールは行全体のルールより上（優先順位 1）に置くとコードのセルの色が勝ちます。</div>
+          </details>
+          <details>
+            <summary>予算が 0 の項目でも警告を出したいです。</summary>
+            <div class="faq-body">赤のルール <code>=AND($B6&gt;0,$C6&gt;$B6)</code> から <code>$B6&gt;0</code> を外すと、予算 0・支出&gt;0 の項目も赤になります。空白行まで塗られないように <code>=AND($C6&lt;&gt;"",$C6&gt;$B6)</code> のように入力有無の条件も添え、F 列のステータス数式も <code>=IF(B6=0,IF(C6&gt;0,"超過",""), …)</code> に合わせてください。</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>練習用ワークブックで試してみましょう</h2>
+          <p>ステータスを「完了」から「遅延」に、B6 の申請コードを変えてみると、条件付き書式のルールがすぐ反応します。</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/conditional-formatting-practice-ja.xlsx" download>⬇ 無料の練習用ブックを入手</a>
+      </div>
+
+      <nav class="article-nav" aria-label="他の言語で読む">
+        <span>他の言語で読む：</span>
+        <span>
+          <a href="/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html" hreflang="en" lang="en">English</a> ·
+          <a href="/sheetlab/ja/">日本語の記事一覧</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/ja/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>実務ですぐ使える Excel・Google スプレッドシートのガイドと無料テンプレート。</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/en/">English</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub リポジトリ</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

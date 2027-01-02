@@ -28,6 +28,7 @@ import openpyxl
 from PIL import Image
 
 from verify_conditional_formatting import (simulate_cf, budget_model, XLSX, SH2, SH3, SH4)
+import i18n_cf
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG_DIR = ROOT / "assets" / "images"
@@ -214,9 +215,13 @@ def cf_style_maps(ws):
     return styles
 
 
-def budget_sheet_values(ws):
+def budget_sheet_values(ws, lang="ko"):
     rows = [(ws[f"A{6 + i}"].value, ws[f"B{6 + i}"].value, ws[f"C{6 + i}"].value) for i in range(10)]
-    m = budget_model(rows)
+    if lang == "ko":
+        m = budget_model(rows)
+    else:
+        from verify_i18n import budget_model as localized_budget_model
+        m = localized_budget_model(lang, rows)
     vals = {}
     overrides = {}
     for i, d in enumerate(m["detail"]):
@@ -247,6 +252,10 @@ def fmt_value(v, number_format):
         if "#,##0" in number_format:
             if "원" in number_format:
                 return f"{int(round(v)):,}원"
+            if "円" in number_format:
+                return f"{int(round(v)):,}円"
+            if "$" in number_format:
+                return f"${int(round(v)):,}"
             return f"{int(round(v)):,}"
         if float(v).is_integer():
             return f"{int(v):,}" if abs(v) >= 10000 else str(int(v))
@@ -263,11 +272,23 @@ TOP = 112
 HDR_H = 30
 
 
+DEFAULT_LABELS = dict(
+    filename="conditional-formatting-practice.xlsx",
+    menu="홈 > 조건부 서식 > 규칙 관리",
+    panel_head=("우선순위", "규칙 수식 (수식을 사용하여 서식을 지정할 셀 결정)", "적용 범위", "서식"),
+    fill="채우기", font="글자", bold="굵게",
+    databar="데이터 막대 (수식 없음)",
+    bar="막대 {bar} · 최소 0 · 최대 100%",
+)
+
+
 def render_sheet(wb, sheet, cfg, out_path):
     """cfg keys: col_w, rows, selected (ref like 'D11'), values (dict ref->value override),
     overrides (dict (r,c)->value for CF engine), legend (list of chips/dicts), right_text,
-    inactive_tabs, rule_title."""
+    inactive_tabs, rule_title, labels (optional dict of UI strings)."""
     ws = wb[sheet]
+    L = dict(DEFAULT_LABELS)
+    L.update(cfg.get("labels") or {})
     W = 1500
     col_w = cfg["col_w"]
     rows = cfg["rows"]                 # list of (row_no, height)
@@ -324,7 +345,7 @@ def render_sheet(wb, sheet, cfg, out_path):
     H = y_tabs + 44
 
     fig, ax = new_canvas(W, H)
-    title_bar(ax, W, "conditional-formatting-practice.xlsx", cfg["right_text"])
+    title_bar(ax, W, L["filename"], cfg["right_text"])
     sel_ref = cfg["selected"]
     sel_r = int("".join(ch for ch in sel_ref if ch.isdigit()))
     sel_c = ord(sel_ref[0]) - 64
@@ -473,11 +494,11 @@ def render_sheet(wb, sheet, cfg, out_path):
     px, pw = 16, W - 32
     rect(ax, px, y_panel, pw, panel_h, face=PANEL_BG, edge=GRAY_300, lw=1.2, radius=10, z=2)
     text(ax, px + 16, y_panel + 24, cfg["rule_title"], size=13.5, color=EMERALD_800, bold=True)
-    text(ax, px + pw - 16, y_panel + 24, "홈 > 조건부 서식 > 규칙 관리", size=11, color=GRAY_500, ha="right")
+    text(ax, px + pw - 16, y_panel + 24, L["menu"], size=11, color=GRAY_500, ha="right")
     hy = y_panel + 44
     rect(ax, px + 10, hy, pw - 20, 28, face=EMERALD_50, edge=GRAY_200, lw=0.8, z=3)
     cols = [px + 18, px + 96, px + 690, px + 842]
-    for x, label in zip(cols, ["우선순위", "규칙 수식 (수식을 사용하여 서식을 지정할 셀 결정)", "적용 범위", "서식"]):
+    for x, label in zip(cols, list(L["panel_head"])):
         text(ax, x, hy + 14, label, size=10.5, color=EMERALD_900, bold=True, z=5)
     ry0 = hy + 28
     for i, (prio, st) in enumerate(rule_list):
@@ -490,17 +511,17 @@ def render_sheet(wb, sheet, cfg, out_path):
             text(ax, cols[1], yy + 16, st["formula"], size=fs, color=GRAY_900, family="mono", z=5)
             text(ax, cols[2], yy + 16, st["ranges"], size=11.5, color=GRAY_700, family="mono", z=5)
             rect(ax, cols[3], yy + 7, 20, 18, face=st["fill"], edge=GRAY_300, lw=1, radius=3, z=5)
-            lab = f"채우기 #{st['fill'][1:]}"
+            lab = f"{L['fill']} #{st['fill'][1:]}"
             if st.get("font"):
-                lab += f" · 글자 #{st['font'][1:]}"
+                lab += f" · {L['font']} #{st['font'][1:]}"
             if st.get("bold"):
-                lab += " · 굵게"
+                lab += f" · {L['bold']}"
             text(ax, cols[3] + 28, yy + 16, lab, size=10.5, color=GRAY_700, z=5)
         else:
-            text(ax, cols[1], yy + 16, "데이터 막대 (수식 없음)", size=11.5, color=GRAY_700, z=5)
+            text(ax, cols[1], yy + 16, L["databar"], size=11.5, color=GRAY_700, z=5)
             text(ax, cols[2], yy + 16, st["ranges"], size=11.5, color=GRAY_700, family="mono", z=5)
             rect(ax, cols[3], yy + 7, 20, 18, face=st["bar"], edge=GRAY_300, lw=1, radius=3, z=5)
-            text(ax, cols[3] + 28, yy + 16, f"막대 #{st['bar'][1:]} · 최소 0 · 최대 100%", size=10.5, color=GRAY_700, z=5)
+            text(ax, cols[3] + 28, yy + 16, L["bar"].format(bar="#" + st["bar"][1:]), size=10.5, color=GRAY_700, z=5)
 
     # ----- sheet tabs & save
     sheet_tabs(ax, W, y_tabs, sheet, cfg["inactive_tabs"])
@@ -510,35 +531,110 @@ def render_sheet(wb, sheet, cfg, out_path):
     return W, H
 
 
-def main():
+TEXT = {
+    "ko": dict(
+        right="엑셀 조건부 서식 실전 3종 · 무료 예제",
+        rule2="조건부 서식 규칙 관리 — 2_행전체_색칠  ·  규칙 4개  ·  적용 범위 A6:G17",
+        rule3="조건부 서식 규칙 관리 — 3_중복값  ·  규칙 2개  ·  A6:F19 / B6:B19",
+        rule4="조건부 서식 규칙 관리 — 4_예산_초과_경고  ·  규칙 4개  ·  A6:F15 / E6:E15 / A16:F16",
+        chips2=["완료 → 행 전체 초록", "진행 중 → 행 전체 파랑", "지연 → 행 전체 빨강", "보류 → 행 전체 회색"],
+        line2a='규칙은 모두 같은 표를 봅니다: =$D6="완료" — 열을 $D로 고정하고 행은 상대참조(6 → 7 → 8…)라 같은 행의 D열 상태를 각 행 전체(A:G)가 따라갑니다.',
+        line2b="D11 셀(상태 '지연')이 선택되어 수식 입력줄에 '지연'이 보입니다 · 파란 칸 D6:D17 · F6:F17은 드롭다운 입력 칸입니다.",
+        chips3=["중복 코드 → 행 전체 노랑", "두 번째 중복부터 → 코드 칸 빨강", "빈 칸(18·19행)은 칠해지지 않음"],
+        line3a='행 전체: =AND($B6<>"",COUNTIF($B$6:$B$19,$B6)>1)   ·   두 번째부터 코드 칸: =AND($B6<>"",COUNTIF($B$6:$B6,$B6)>1)',
+        line3b="A-1042는 7·11·17행(3번), A-1055는 9·14행(2번) — 첫 번째 자리는 노랑 행만, 두 번째부터는 코드 칸까지 빨강입니다.",
+        chips4=["지출 > 예산 → 행 전체 빨강", "사용률 90% 이상 → 행 전체 노랑", "사용률 데이터 막대 (E열)"],
+        line4a='합계 {tb:,}원 중 {ts:,}원 사용 ({tr:.1f}%) → 합계 행 \'주의\' · 결과 한 줄 "{line}"',
+        line4b='F열 상태는 수식으로 계산: =IF(B6=0,"",IF(C6>B6,"초과",IF(E6>=0.9,"주의","정상"))) · {count} (F6 선택 → 수식 입력줄)',
+        labels=None, suffix="",
+    ),
+    "en": dict(
+        right="Conditional formatting in practice · free practice workbook",
+        rule2="Conditional Formatting Rules Manager — 2_Row_Highlight  ·  4 rules  ·  Applies to A6:G17",
+        rule3="Conditional Formatting Rules Manager — 3_Duplicates  ·  2 rules  ·  A6:F19 / B6:B19",
+        rule4="Conditional Formatting Rules Manager — 4_Budget_Alert  ·  4 rules  ·  A6:F15 / E6:E15 / A16:F16",
+        chips2=["Done → whole row green", "In progress → whole row blue",
+                "Delayed → whole row red", "On hold → whole row grey"],
+        line2a='Every rule reads the same row: =$D6="Done" — column D is locked with $ while the row stays relative (6 → 7 → 8…), so the whole row A:G follows its own D cell.',
+        line2b="D11 (status Delayed) is selected, so the formula bar shows \'Delayed\' · the blue cells D6:D17 and F6:F17 are drop-down inputs.",
+        chips3=["Duplicated code → whole row amber", "Second copy on → code cell red", "Blank rows 18–19 stay white"],
+        line3a='Whole row: =AND($B6<>"",COUNTIF($B$6:$B$19,$B6)>1)   ·   second copy on, code cell: =AND($B6<>"",COUNTIF($B$6:$B$6,$B6)>1)',
+        line3b="A-1042 sits in rows 7, 11 and 17 (three times) and A-1055 in rows 9 and 14 — the first occurrence gets the amber row only, the second onward also gets the red code cell.",
+        chips4=["Spent > budget → whole row red", "90 % or more used → whole row amber", "Usage data bar (column E)"],
+        line4a='Spent {ts:,} of {tb:,} ({tr:.1f} %) → total row is \'Near\' · result line "{line}"',
+        line4b='Column F is a formula: =IF(B6=0,"",IF(C6>B6,"Over",IF(E6>=0.9,"Near","OK"))) · {count} (F6 selected → formula bar)',
+        labels=dict(filename="conditional-formatting-practice-en.xlsx",
+                    menu="Home > Conditional Formatting > Manage Rules",
+                    panel_head=("Priority", "Rule (Use a formula to determine which cells to format)",
+                                "Applies to", "Format"),
+                    fill="Fill", font="Font", bold="Bold",
+                    databar="Data bar (no formula)", bar="Bar {bar} · minimum 0 · maximum 100 %"),
+        suffix="-en",
+    ),
+    "ja": dict(
+        right="条件付き書式の実践・無料練習用ブック",
+        rule2="条件付き書式ルールの管理 — 2_行全体の色分け  ·  ルール 4 個  ·  適用範囲 A6:G17",
+        rule3="条件付き書式ルールの管理 — 3_重複値  ·  ルール 2 個  ·  A6:F19 / B6:B19",
+        rule4="条件付き書式ルールの管理 — 4_予算オーバー警告  ·  ルール 4 個  ·  A6:F15 / E6:E15 / A16:F16",
+        chips2=["完了 → 行全体が緑", "進行中 → 行全体が青", "遅延 → 行全体が赤", "保留 → 行全体がグレー"],
+        line2a='どのルールも同じ行を見ます: =$D6="完了" — 列は $ で固定し、行は相対参照(6 → 7 → 8…)なので、行全体 A:G が同じ行の D 列に従います。',
+        line2b="D11(ステータス「遅延」)を選んでいるため、数式バーに「遅延」が出ています・青いセル D6:D17・F6:F17 はドロップダウンの入力セルです。",
+        chips3=["重複コード → 行全体が黄色", "2 回目以降 → コードのセルが赤", "空白行(18・19 行目)は塗られない"],
+        line3a='行全体: =AND($B6<>"",COUNTIF($B$6:$B$19,$B6)>1)   ·   2 回目以降はコードのセル: =AND($B6<>"",COUNTIF($B$6:$B$6,$B6)>1)',
+        line3b="A-1042 は 7・11・17 行目(3 回)、A-1055 は 9・14 行目(2 回) — 最初の 1 回は黄色の行だけ、2 回目以降はコードのセルも赤になります。",
+        chips4=["支出 > 予算 → 行全体が赤", "使用率 90% 以上 → 行全体が黄色", "使用率のデータ バー(E 列)"],
+        line4a='合計 {tb:,}円 のうち {ts:,}円 を使用({tr:.1f}%) → 合計行は「注意」・結果の 1 行 "{line}"',
+        line4b='F 列は数式: =IF(B6=0,"",IF(C6>B6,"超過",IF(E6>=0.9,"注意","正常"))) · {count}(F6 を選択 → 数式バー)',
+        labels=dict(filename="conditional-formatting-practice-ja.xlsx",
+                    menu="ホーム > 条件付き書式 > ルールの管理",
+                    panel_head=("優先順位", "ルール(数式を使用して、書式設定するセルを決定)",
+                                "適用先", "書式"),
+                    fill="塗り", font="文字", bold="太字",
+                    databar="データ バー(数式なし)", bar="バー {bar} · 最小 0・最大 100%"),
+        suffix="-ja",
+    ),
+}
+
+
+def main(lang="ko"):
+    T = TEXT[lang]
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     TMP_DIR.mkdir(parents=True, exist_ok=True)
-    wb = openpyxl.load_workbook(XLSX)
+    if lang == "ko":
+        sh2, sh3, sh4, xlsx = SH2, SH3, SH4, XLSX
+    else:
+        cfg = i18n_cf.LANG[lang]
+        sh2 = cfg["sheets"][SH2]
+        sh3 = cfg["sheets"][SH3]
+        sh4 = cfg["sheets"][SH4]
+        xlsx = ROOT / "assets" / "downloads" / f"conditional-formatting-practice-{lang}.xlsx"
+    wb = openpyxl.load_workbook(xlsx)
+    tabs = [wb.sheetnames[i] for i in range(4)]
 
     # ---------------- Sheet 2 ----------------
-    vals2 = {}
     cfg2 = dict(
         col_w=[66, 372, 108, 128, 140, 108, 366],
         rows=[(1, 42), (2, 28), (3, 40), (4, 14), (5, 30)] + [(r, 32) for r in range(6, 18)] + [(19, 30)],
         selected="D11",
-        values=vals2,
+        values={},
         overrides={},
-        right_text="엑셀 조건부 서식 실전 3종 · 무료 예제",
-        inactive_tabs=("1_사용방법", "3_중복값", "4_예산_초과_경고"),
-        rule_title="조건부 서식 규칙 관리 — 2_행전체_색칠  ·  규칙 4개  ·  적용 범위 A6:G17",
+        right_text=T["right"],
+        inactive_tabs=(tabs[0], tabs[2], tabs[3]),
+        rule_title=T["rule2"],
+        labels=T["labels"],
         legend=dict(
             chips=[
-                dict(fill="#D1FAE5", edge="#059669", label="완료 → 행 전체 초록"),
-                dict(fill="#DBEAFE", edge="#3B82F6", label="진행 중 → 행 전체 파랑"),
-                dict(fill="#FEE2E2", edge="#DC2626", label="지연 → 행 전체 빨강"),
-                dict(fill="#E2E8F0", edge="#94A3B8", label="보류 → 행 전체 회색"),
+                dict(fill="#D1FAE5", edge="#059669", label=T["chips2"][0]),
+                dict(fill="#DBEAFE", edge="#3B82F6", label=T["chips2"][1]),
+                dict(fill="#FEE2E2", edge="#DC2626", label=T["chips2"][2]),
+                dict(fill="#E2E8F0", edge="#94A3B8", label=T["chips2"][3]),
             ],
-            line1='규칙은 모두 같은 표를 봅니다: =$D6="완료" — 열을 $D로 고정하고 행은 상대참조(6 → 7 → 8…)라 같은 행의 D열 상태를 각 행 전체(A:G)가 따라갑니다.',
-            line2="D11 셀(상태 '지연')이 선택되어 수식 입력줄에 '지연'이 보입니다 · 파란 칸 D6:D17 · F6:F17은 드롭다운 입력 칸입니다.",
+            line1=T["line2a"],
+            line2=T["line2b"],
         ),
     )
-    p2 = TMP_DIR / "sheet2.png"
-    w2, h2 = render_sheet(wb, SH2, cfg2, p2)
+    p2 = TMP_DIR / f"sheet2{T['suffix']}.png"
+    render_sheet(wb, sh2, cfg2, p2)
 
     # ---------------- Sheet 3 ----------------
     cfg3 = dict(
@@ -547,21 +643,22 @@ def main():
         selected="B11",
         values={},
         overrides={},
-        right_text="엑셀 조건부 서식 실전 3종 · 무료 예제",
-        inactive_tabs=("1_사용방법", "2_행전체_색칠", "4_예산_초과_경고"),
-        rule_title="조건부 서식 규칙 관리 — 3_중복값  ·  규칙 2개  ·  A6:F19 / B6:B19",
+        right_text=T["right"],
+        inactive_tabs=(tabs[0], tabs[1], tabs[3]),
+        rule_title=T["rule3"],
+        labels=T["labels"],
         legend=dict(
             chips=[
-                dict(fill="#FEF3C7", edge="#F59E0B", label="중복 코드 → 행 전체 노랑"),
-                dict(fill="#FEE2E2", edge="#DC2626", label="두 번째 중복부터 → 코드 칸 빨강"),
-                dict(fill="#E0F2FE", edge="#3B82F6", label="빈 칸(18·19행)은 칠해지지 않음"),
+                dict(fill="#FEF3C7", edge="#F59E0B", label=T["chips3"][0]),
+                dict(fill="#FEE2E2", edge="#DC2626", label=T["chips3"][1]),
+                dict(fill="#E0F2FE", edge="#3B82F6", label=T["chips3"][2]),
             ],
-            line1='행 전체: =AND($B6<>"",COUNTIF($B$6:$B$19,$B6)>1)   ·   두 번째부터 코드 칸: =AND($B6<>"",COUNTIF($B$6:$B6,$B6)>1)',
-            line2="A-1042는 7·11·17행(3번), A-1055는 9·14행(2번) — 첫 번째 자리는 노랑 행만, 두 번째부터는 코드 칸까지 빨강입니다.",
+            line1=T["line3a"],
+            line2=T["line3b"],
         ),
     )
-    p3 = TMP_DIR / "sheet3.png"
-    w3, h3 = render_sheet(wb, SH3, cfg3, p3)
+    p3 = TMP_DIR / f"sheet3{T['suffix']}.png"
+    render_sheet(wb, sh3, cfg3, p3)
 
     # ---------------- combine fig 1 ----------------
     im2 = Image.open(p2).convert("RGB")
@@ -570,13 +667,13 @@ def main():
     out1 = Image.new("RGB", (im2.width, im2.height + gap + im3.height), "#FFFFFF")
     out1.paste(im2, (0, 0))
     out1.paste(im3, (0, im2.height + gap))
-    fig1_path = IMG_DIR / "conditional-formatting-row-duplicate.png"
+    fig1_path = IMG_DIR / f"conditional-formatting-row-duplicate{T['suffix']}.png"
     out1.save(fig1_path, optimize=True)
     print("wrote", fig1_path, out1.size)
 
     # ---------------- Sheet 4 ----------------
-    ws4 = wb[SH4]
-    vals4, ovr4, m4 = budget_sheet_values(ws4)
+    ws4 = wb[sh4]
+    vals4, ovr4, m4 = budget_sheet_values(ws4, lang=lang)
     cfg4 = dict(
         col_w=[132, 148, 148, 148, 108, 92, 340],
         rows=[(1, 42), (2, 28), (3, 44), (4, 14), (5, 30)] + [(r, 29) for r in range(6, 16)] +
@@ -584,26 +681,29 @@ def main():
         selected="F6",
         values=vals4,
         overrides=ovr4,
-        right_text="엑셀 조건부 서식 실전 3종 · 무료 예제",
-        inactive_tabs=("1_사용방법", "2_행전체_색칠", "3_중복값"),
-        rule_title="조건부 서식 규칙 관리 — 4_예산_초과_경고  ·  규칙 4개  ·  A6:F15 / E6:E15 / A16:F16",
+        right_text=T["right"],
+        inactive_tabs=(tabs[0], tabs[1], tabs[2]),
+        rule_title=T["rule4"],
+        labels=T["labels"],
         legend=dict(
             chips=[
-                dict(fill="#FEE2E2", edge="#DC2626", label="지출 > 예산 → 행 전체 빨강"),
-                dict(fill="#FEF3C7", edge="#F59E0B", label="사용률 90% 이상 → 행 전체 노랑"),
-                dict(fill="#10B981", edge="#059669", label="사용률 데이터 막대 (E열)"),
+                dict(fill="#FEE2E2", edge="#DC2626", label=T["chips4"][0]),
+                dict(fill="#FEF3C7", edge="#F59E0B", label=T["chips4"][1]),
+                dict(fill="#10B981", edge="#059669", label=T["chips4"][2]),
             ],
-            line1=f"합계 {m4['total_budget']:,}원 중 {m4['total_spent']:,}원 사용 ({m4['total_rate'] * 100:.1f}%) → 합계 행 '주의' · 결과 한 줄 \"{m4['result_line']}\"",
-            line2=f"F열 상태는 수식으로 계산: =IF(B6=0,\"\",IF(C6>B6,\"초과\",IF(E6>=0.9,\"주의\",\"정상\"))) · {m4['count_line']} (F6 선택 → 수식 입력줄)",
+            line1=T["line4a"].format(tb=int(m4["total_budget"]), ts=int(m4["total_spent"]),
+                                     tr=m4["total_rate"] * 100, line=m4["result_line"]),
+            line2=T["line4b"].format(count=m4["count_line"]),
         ),
     )
-    p4 = TMP_DIR / "sheet4.png"
-    w4, h4 = render_sheet(wb, SH4, cfg4, p4)
-    fig2_path = IMG_DIR / "conditional-formatting-budget-alert.png"
+    p4 = TMP_DIR / f"sheet4{T['suffix']}.png"
+    render_sheet(wb, sh4, cfg4, p4)
+    fig2_path = IMG_DIR / f"conditional-formatting-budget-alert{T['suffix']}.png"
     img4 = Image.open(p4).convert("RGB")
     img4.save(fig2_path, optimize=True)
     print("wrote", fig2_path, img4.size)
 
 
 if __name__ == "__main__":
-    main()
+    for lg in (sys.argv[1:] or ["ko"]):
+        main(lg)

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel Drop-down Lists &amp; Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT | SheetLab</title>
+  <meta name="description" content="Three patterns in one guide: a drop-down list that fills in codes and VAT with XLOOKUP, a dependent (cascading) drop-down with INDIRECT and defined names, and a working input form that blocks duplicates, blanks and bad numbers. Free practice workbook (.xlsx, 5 sheets, 11 validation rules, 12 defined names).">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Excel Drop-down Lists &amp; Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT">
+  <meta property="og:description" content="A drop-down that fills codes with XLOOKUP, a category → subcategory dependent list with INDIRECT, and an input form that blocks duplicates and blanks — with a free workbook.">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-en.png">
+  <meta property="og:image:width" content="3000">
+  <meta property="og:image:height" content="2316">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="article:published_time" content="2027-01-02">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Excel Drop-down Lists &amp; Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT">
+  <meta name="twitter:description" content="Drop-down + XLOOKUP codes, INDIRECT dependent lists, and an input form that blocks duplicates and blanks. Free practice workbook included.">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-en.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Excel Drop-down Lists & Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT",
+    "description": "How to build an Excel drop-down with data validation, fill codes and VAT from the picked value with XLOOKUP, build a category to subcategory dependent drop-down with INDIRECT and defined names, and guard an input form, with a free practice workbook.",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-en.png",
+    "datePublished": "2027-01-02",
+    "dateModified": "2027-01-02",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I create an Excel drop-down list?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Select the range (for example C6:C17), open Data > Data Validation > Settings, set Allow to List, and put a defined name such as =ExpenseItem, a range such as ='5_Reference_Data'!$A$7:$A$14, or a comma list such as \"Done,In progress,Delayed,On hold\" in Source. Keep \"In-cell dropdown\" ticked so the arrow appears."}
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a dependent drop-down use =INDIRECT($C6)?",
+        "acceptedAnswer": {"@type": "Answer", "text": "INDIRECT turns text into a reference, so =INDIRECT($C6) takes the word written in C6 and looks for a defined name with exactly that name. If C6 holds Stationery, the list is the defined name Stationery (its subcategory range). Change the category and the subcategory list changes with it, as long as the word and the defined name match exactly."}
+      },
+      {
+        "@type": "Question",
+        "name": "How do I allow values outside the list?",
+        "acceptedAnswer": {"@type": "Answer", "text": "On the Error Alert tab, change the style from Stop to Warning or Information. With Warning the user can confirm and keep the value; with Stop and an error message, anything outside the list is refused."}
+      },
+      {
+        "@type": "Question",
+        "name": "Do dependent drop-downs work in Google Sheets?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Yes. Create named ranges for the categories (Data > Named ranges), then on the subcategory cells set Data > Data validation > Criteria: Dropdown > \"Formula\" and enter =INDIRECT($C6). Uploading the .xlsx keeps most named ranges and validations, but check them once after the import."}
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a pasted value pass data validation?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Data validation only fires on typed input. Values pasted from another sheet, or written by a macro or external connection, bypass it. That is why the workbook keeps a check column (I) with COUNTIF and IF formulas and conditional formatting: it catches whatever slipped in."}
+      },
+      {
+        "@type": "Question",
+        "name": "XLOOKUP shows #NAME? in Excel 2019.",
+        "acceptedAnswer": {"@type": "Answer", "text": "XLOOKUP arrived with Excel 365 and Excel 2021. Replace columns D-G with the VLOOKUP fallback =IF($C6=\"\",\"\",VLOOKUP($C6,ExpenseTable,2,FALSE)) and it runs in Excel 2007 and later; the third argument (2 to 5) picks code, account, VAT rate or evidence."}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/en/" aria-label="SheetLab English home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">EN</span>
+      </a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="/sheetlab/ko/posts/dropdown-list-dependent-validation.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/dropdown-list-dependent-validation.html" hreflang="en" lang="en" aria-current="page">English</a>
+        <a href="/sheetlab/ja/posts/dropdown-list-dependent-validation.html" hreflang="ja" lang="ja">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/en/">English</a></li>
+          <li aria-current="page">Drop-down lists and dependent drop-downs</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · Data validation · Drop-downs · 2027-01-02</span>
+        <h1>Excel Drop-down Lists &amp; Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT</h1>
+        <p class="lede">
+          Type the same category by hand often enough and you get <strong>“Transport” and “Transport ”, “IT” and “I.T.”</strong>
+          — the same thing twice, counted separately. A drop-down list closes that hole, and <strong>linking the picked
+          value</strong> fills in the code, the account and the subcategory for you. From a plain data-validation list to
+          <code>XLOOKUP</code> codes, an <code>INDIRECT</code> dependent list, and an input form that refuses duplicates — with a
+          <strong>free practice workbook (.xlsx, 5 sheets, 11 validation rules, 12 defined names)</strong>.
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2027-01-02">January 2, 2027</time></span>
+          <span>14 min read</span>
+          <span>Excel 2007+ · Excel 365 · Google Sheets</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          A <strong>drop-down list</strong> in Excel is an input gate built with <em>Data &gt; Data Validation &gt; List</em>.
+          Click the cell and an arrow appears; only values from the list can be picked. Add two things and it becomes a
+          working tool: <strong>fill other columns from the picked value</strong> (<code>XLOOKUP</code>), and <strong>change the
+          subcategory list when the category changes</strong> (<code>INDIRECT</code> plus defined names).
+        </p>
+        <p>
+          This guide covers three patterns: ① a basic drop-down that fills code, account, evidence and VAT rate,
+          ② a <strong>dependent (cascading) drop-down</strong> with a mismatch check, and ③ a <strong>working input form</strong>
+          that blocks duplicate IDs, out-of-range dates, one-character items, fractional quantities and amounts of zero or
+          less. The last section covers error messages, input messages and the differences in Google Sheets.
+        </p>
+        <p>
+          The workbook holds 5 sheets, <strong>11 data-validation rules</strong>, <strong>12 defined names</strong>, 119 formulas
+          and 4 conditional-formatting rules. Every rule field, every defined name, all 119 formulas across 13 scenarios,
+          the validation accept/reject decisions and the conditional formats were checked independently:
+          <strong>2,528 checks · 0 failures</strong> for this English edition. All names, amounts and dates are fictional.
+        </p>
+
+        <div class="callout">
+          <span class="badge">Summary</span>
+          <div>
+            <p><strong>① Basic drop-down + codes</strong> — <code>C6:C17</code> list <code>=ExpenseItem</code>. Pick a value and <code>=IF($C6="","",XLOOKUP($C6,ExpenseItem,ExpenseCode,"",0))</code> fills code, account, evidence and VAT rate. Ten rows total <strong>5,569</strong> (net 5,390 + VAT 179).</p>
+            <p><strong>② Dependent drop-down</strong> — four categories (Stationery · IT · Benefits · Facilities) become <strong>defined names</strong>, and the subcategory cells use <code>=INDIRECT($C6)</code>. The check column says "Category mismatch" when <code>COUNTIF(INDIRECT($C6),$D6)=0</code>.</p>
+            <p><strong>③ Working input form</strong> — 8 rules block duplicate IDs (<code>COUNTIF($A$6:$A$17,A6)=1</code>), dates outside 2026–2027, wrong category pairs, items under 2 characters, quantities outside 1–99, amounts ≤ 0 and statuses outside the list; the check column reports “Requests 10 · OK 10 · needs attention 0”.</p>
+            <p><strong>Verification</strong> — 110 validated cells accepted · 38 kinds of bad input rejected · 119 formulas across 13 scenarios · <strong>2,528 checks · 0 failures</strong>.</p>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">dropdown-dependent-practice-en.xlsx</span>
+            <div class="dl-meta">Excel workbook · 24 KB · 5 sheets · 11 validation rules · 12 defined names · 119 formulas · no macros</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/dropdown-dependent-practice-en.xlsx" download>
+              <span aria-hidden="true">⬇</span> Download the free workbook
+            </a>
+          </div>
+        </div>
+
+        <h2 id="basics"><span class="num">1</span>Build a drop-down in four steps — and the three kinds of source</h2>
+        <p>
+          Drop-downs live under <strong>Data &gt; Data Validation</strong>. Change “Allow” on the Settings tab to
+          <strong>List</strong> and a “Source” box appears; that is where the values come from. “In-cell dropdown” must stay
+          ticked or the arrow is missing.
+        </p>
+        <ol class="steps">
+          <li><strong>Prepare the list</strong> — the values only, in one column (e.g. <code>A7:A14</code> of <code>5_Reference_Data</code>). A blank in the middle cuts the list off at that point.</li>
+          <li><strong>Select the range to guard</strong> — <code>C6:C17</code>, including a few spare rows. The first cell of the range is the anchor.</li>
+          <li><strong>Data &gt; Data Validation &gt; Settings</strong> — Allow: <strong>List</strong>, Source: <code>=ExpenseItem</code> (a defined name) or <code>='5_Reference_Data'!$A$7:$A$14</code>, and keep “In-cell dropdown”.</li>
+          <li><strong>Set the error message on the Error Alert tab</strong> — style <strong>Stop</strong>, title “Pick from the list”, message “Only items that are in the list can be entered.” The Input Message tab adds a tooltip shown when the cell is selected.</li>
+        </ol>
+        <p>
+          What you put in Source decides how the list is maintained. The three options compare like this.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Source type</th><th>How you write it</th><th>Good</th><th>Bad</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Comma-separated text</td><td><code>"Done,In progress,Delayed,On hold"</code></td><td>Instant · no other sheet needed</td><td>Editing means editing the rule · long lists get ugly</td></tr>
+              <tr><td>A range</td><td><code>'5_Reference_Data'!$A$7:$A$14</code></td><td>The list lives on a sheet, in plain sight</td><td>Grow the list and you must fix the last row · a wrong range shifts the reference</td></tr>
+              <tr class="is-match"><td><strong>A defined name</strong> (used here)</td><td><code>ExpenseItem</code> → <code>'5_Reference_Data'!$A$7:$A$14</code></td><td>Short, readable formulas · one place to fix the range (Formulas &gt; Name Manager)</td><td>One more name to keep · the name must match the text exactly</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 1. Three ways to feed a drop-down — the workbook uses <strong>defined names</strong> throughout, so formulas read <code>=ExpenseItem</code></p>
+        <p>
+          Wrapping the list in a <strong>defined name</strong> shortens the formula to <code>=ExpenseItem</code>, which is far
+          easier to read next to other formulas. Create one with <strong>Formulas &gt; Define Name</strong>: select the range,
+          type the name. And the <strong>dependent drop-down</strong> later is built on these names through
+          <code>INDIRECT</code>, so a defined name stops being a convenience and becomes part of the mechanism.
+        </p>
+
+        <h2 id="basic"><span class="num">2</span>① Basic drop-down + automatic codes — XLOOKUP and its VLOOKUP fallback</h2>
+        <p>
+          The first sheet is an <strong>expense ledger</strong>. Pick an item in column C and columns D–G
+          (<strong>code, account, evidence, VAT rate</strong>) fill themselves; type the net amount in H and VAT and total are
+          calculated. Only C and H are typed — everything else is a formula.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-basic-lookup-en.png"
+               alt="The 2_Basic_Dropdown sheet: picking Food in C6 filled D6 with code E-1001, E6 with account Welfare expenses, F6 with Card slip and G6 with a 10 % VAT rate, and H6 120 produced VAT 12 and total 132. D6 is selected so the formula bar shows =IF($C6=&quot;&quot;,&quot;&quot;,XLOOKUP($C6,ExpenseItem,ExpenseCode,&quot;&quot;,0)). The ten rows total net 5,390, VAT 179 and 5,569. Below, the validation panel shows the single rule on C6:C17 and the defined-names panel lists ExpenseItem, ExpenseCode, ExpenseAccount, ExpenseEvidence, ExpenseRate and ExpenseTable."
+               width="3000" height="2256" loading="lazy">
+          <figcaption>Figure 1. 2_Basic_Dropdown — D6 is selected, so the formula bar shows the XLOOKUP formula. Only the blue cells (column C item, column H net amount) are typed; the rest is filled in.</figcaption>
+        </figure>
+
+        <h3>Step 1 — one drop-down, on the item column only</h3>
+        <p>
+          A single data-validation rule sits on <code>C6:C17</code>: Allow List, Source <code>=ExpenseItem</code> (the defined
+          name pointing at <code>'5_Reference_Data'!$A$7:$A$14</code>), error title “Pick from the list”. Rows 16–17 are empty
+          spare rows, yet they already carry the drop-down and the formulas: pick an item in C16, type an amount in H16 and it
+          calculates immediately.
+        </p>
+
+        <h3>Step 2 — fill code, account, evidence and VAT rate from the pick</h3>
+        <p>
+          Columns D–G use <code>XLOOKUP</code> to find the value of column C inside the ExpenseItem list and return the value
+          from another column on the same row. Each is wrapped in <code>IF($C6="","",…)</code> so an empty pick shows blank
+          instead of an error.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_Basic_Dropdown!D6 · E6 · F6 · G6 · I6 · J6</span></div>
+          <pre><code><span class="tok-cmt">D6 code</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseItem</span>,<span class="tok-ref">ExpenseCode</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">E6 account</span>     <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseItem</span>,<span class="tok-ref">ExpenseAccount</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">F6 evidence</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseItem</span>,<span class="tok-ref">ExpenseEvidence</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">G6 VAT rate</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseItem</span>,<span class="tok-ref">ExpenseRate</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">I6 VAT</span>         <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-fn">ROUND</span>(<span class="tok-ref">$H6</span><span class="tok-op">*</span><span class="tok-ref">$G6</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">J6 total</span>       <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-ref">$H6</span><span class="tok-op">+</span><span class="tok-ref">$I6</span>)</code></pre>
+        </div>
+        <p>
+          In <code>XLOOKUP(lookup, lookup_range, return_range, if_not_found, match_mode)</code> the final <code>0</code> means
+          “exactly this value”. Because the return ranges are <strong>separate defined names</strong>
+          (<code>ExpenseCode</code>, <code>ExpenseAccount</code>…), reordering the columns cannot break the formulas. Items with a
+          0 % rate (Transport, Books &amp; training, Medical) get <code>G6</code> = 0, so VAT is 0 and the total equals the net
+          amount.
+        </p>
+
+        <h3>Excel 2019 and older, and Google Sheets — VLOOKUP / INDEX·MATCH</h3>
+        <p>
+          <code>XLOOKUP</code> arrived with Excel 365 and 2021, so Excel 2016 and 2019 show <code>#NAME?</code>. Swap D–G for
+          the fallbacks below; <code>ExpenseTable</code> is the defined name for the whole table
+          <code>'5_Reference_Data'!$A$7:$F$14</code>.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 2007+ fallbacks — D6 · G6</span></div>
+          <pre><code><span class="tok-cmt">VLOOKUP (find in the first column, return column n · FALSE = exact match)</span>
+<span class="tok-cmt">D6 code</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseTable</span>,<span class="tok-num">2</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">E6 account</span>     <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseTable</span>,<span class="tok-num">3</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">G6 VAT rate</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseTable</span>,<span class="tok-num">4</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">F6 evidence</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseTable</span>,<span class="tok-num">5</span>,<span class="tok-fn">FALSE</span>))
+
+<span class="tok-cmt">INDEX + MATCH (works even when the value sits left of the key)</span>
+<span class="tok-cmt">D6 code</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">INDEX</span>(<span class="tok-ref">ExpenseCode</span>,<span class="tok-fn">MATCH</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">ExpenseItem</span>,<span class="tok-num">0</span>)))</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Function</th><th>Where it looks</th><th>Works in</th><th>One-line note</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td><code>XLOOKUP</code> (in the workbook)</td><td>Any column</td><td>Excel 365 · 2021 · Google Sheets · LibreOffice 24+</td><td>Separate lookup and return ranges · <code>""</code> when not found</td></tr>
+              <tr><td><code>VLOOKUP</code></td><td>Only the <strong>first</strong> column of the table</td><td>Excel 2007+ · Google Sheets · LibreOffice</td><td>Third argument is the column number (1–6) · <code>FALSE</code> required</td></tr>
+              <tr><td><code>INDEX</code>+<code>MATCH</code></td><td>Any column</td><td>Every version</td><td>Also handles left lookups · slightly longer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 2. XLOOKUP vs VLOOKUP vs INDEX+MATCH — the workbook uses XLOOKUP and keeps the fallbacks on the <code>1_How_to_use</code> sheet</p>
+
+        <h3>The ten sample rows</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Item (drop-down)</th><th>Code</th><th>Account</th><th>Evidence</th><th>VAT rate</th><th>Net</th><th>VAT</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Food</td><td>E-1001</td><td>Welfare expenses</td><td>Card slip</td><td>10%</td><td>$120</td><td>$12</td><td>$132</td></tr>
+              <tr><td>2</td><td>Transport</td><td>E-1002</td><td>Travel &amp; transport</td><td>Card slip</td><td>0%</td><td>$550</td><td>$0</td><td>$550</td></tr>
+              <tr><td>3</td><td>Phone</td><td>E-1003</td><td>Phone</td><td>Tax invoice</td><td>10%</td><td>$390</td><td>$39</td><td>$429</td></tr>
+              <tr><td>4</td><td>Books &amp; training</td><td>E-1005</td><td>Training</td><td>Receipt</td><td>0%</td><td>$280</td><td>$0</td><td>$280</td></tr>
+              <tr><td>5</td><td>Food</td><td>E-1001</td><td>Welfare expenses</td><td>Card slip</td><td>10%</td><td>$185</td><td>$19</td><td>$204</td></tr>
+              <tr><td>6</td><td>Medical</td><td>E-1006</td><td>Welfare expenses</td><td>Receipt</td><td>0%</td><td>$150</td><td>$0</td><td>$150</td></tr>
+              <tr><td>7</td><td>Gifts &amp; events</td><td>E-1007</td><td>Entertainment</td><td>Tax invoice</td><td>10%</td><td>$1,000</td><td>$100</td><td>$1,100</td></tr>
+              <tr><td>8</td><td>Transport</td><td>E-1002</td><td>Travel &amp; transport</td><td>Card slip</td><td>0%</td><td>$125</td><td>$0</td><td>$125</td></tr>
+              <tr><td>9</td><td>Housing</td><td>E-1004</td><td>Rent paid</td><td>Bank transfer</td><td>0%</td><td>$2,500</td><td>$0</td><td>$2,500</td></tr>
+              <tr><td>10</td><td>Other</td><td>E-1008</td><td>Miscellaneous</td><td>Simple receipt</td><td>10%</td><td>$90</td><td>$9</td><td>$99</td></tr>
+              <tr class="is-match"><th>Total</th><td>10 rows</td><td>—</td><td>—</td><td>—</td><td>—</td><td>$5,390</td><td>$179</td><td>$5,569</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 3. 2_Basic_Dropdown example — change C6 from Food to Transport and the code becomes E-1002, the rate 0 %, VAT $0 and the total $550</p>
+
+        <h2 id="dependent"><span class="num">3</span>② Dependent (cascading) drop-down — INDIRECT + defined names</h2>
+        <p>
+          “Pick a category, then only that category's subcategories should show” is the classic
+          <strong>dependent drop-down</strong>. Excel has no menu for it; the standard way is to
+          <strong>turn each category word into a defined name and look it up with <code>INDIRECT</code></strong>.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-dependent-en.png"
+               alt="The 3_Dependent_Dropdown sheet: column C holds a category (Stationery, IT, Benefits, Facilities) and column D its subcategory, and column I shows a green 'Match' for all ten rows through conditional formatting. I6 is selected and the formula bar shows =IF(OR($C6=&quot;&quot;,$D6=&quot;&quot;),&quot;&quot;,IFERROR(IF(COUNTIF(INDIRECT($C6),$D6)=0,&quot;Category mismatch&quot;,&quot;Match&quot;),&quot;Check category&quot;)). Below, the validation panel shows the two rules (C6:C17 list =CategoryList, D6:D17 list =INDIRECT($C6)) and the defined names panel lists CategoryList, Stationery, IT, Benefits and Facilities."
+               width="3000" height="2316" loading="lazy">
+          <figcaption>Figure 2. 3_Dependent_Dropdown — column C category drop-down (<code>=CategoryList</code>) and column D subcategory drop-down (<code>=INDIRECT($C6)</code>). Column I checks that the pair belongs together.</figcaption>
+        </figure>
+
+        <h3>Lay the lists out as columns, and name the headers</h3>
+        <p>
+          Look at table C of <code>5_Reference_Data</code>. Row 26 carries the four categories (Stationery, IT, Benefits,
+          Facilities) as headers, and rows 27–30 under each header hold four subcategories. Laying the categories out
+          <strong>side by side as columns</strong> lets you use the rule “header text = defined-name name” without any
+          translation step.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Defined name</th><th>Refers to</th><th>List contents</th><th>Used by</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>CategoryList</code></td><td><code>'5_Reference_Data'!$B$26:$E$26</code></td><td>Stationery · IT · Benefits · Facilities</td><td>Column C category drop-down</td></tr>
+              <tr class="is-match"><td><code>Stationery</code></td><td><code>'5_Reference_Data'!$B$27:$B$30</code></td><td>Pens &amp; pencils · Paper &amp; envelopes · Desk accessories · Files &amp; binders</td><td rowspan="4">The list that column D's <code>=INDIRECT($C6)</code> looks up</td></tr>
+              <tr class="is-match"><td><code>IT</code></td><td><code>'5_Reference_Data'!$C$27:$C$30</code></td><td>Monitors &amp; peripherals · Cables &amp; adapters · Storage · Software</td></tr>
+              <tr class="is-match"><td><code>Benefits</code></td><td><code>'5_Reference_Data'!$D$27:$D$30</code></td><td>Coffee &amp; snacks · Company events · Commuter support · Health check</td></tr>
+              <tr class="is-match"><td><code>Facilities</code></td><td><code>'5_Reference_Data'!$E$27:$E$30</code></td><td>Lighting · Heating &amp; cooling · Cleaning supplies · Repairs</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 4. The five defined names behind the dependent list — <strong>the header word and the defined name must match exactly</strong> for <code>INDIRECT</code> to find it</p>
+
+        <h3>Four steps to a dependent drop-down</h3>
+        <ol class="steps">
+          <li><strong>Lay out one column per category</strong> — headers in row 26, subcategories below. A blank cuts the list short.</li>
+          <li><strong>Name the header row and each column</strong> — <code>B26:E26</code> as <code>CategoryList</code>, and each column's rows 27–30 with the same word as its header (<code>Stationery</code>, <code>IT</code>, <code>Benefits</code>, <code>Facilities</code>). Check the ranges in Formulas &gt; Name Manager.</li>
+          <li><strong>Category drop-down</strong> — on <code>C6:C17</code>, Data Validation &gt; List &gt; Source <code>=CategoryList</code>.</li>
+          <li><strong>Subcategory drop-down</strong> — on <code>D6:D17</code>, Data Validation &gt; List &gt; Source <code>=INDIRECT($C6)</code>. Note that <code>$C6</code> is <strong>relative to the first row of the range (D6)</strong>, so it walks down as <code>$C7</code>, <code>$C8</code>…</li>
+        </ol>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>3_Dependent_Dropdown!two validation rules · the check formula in I6</span></div>
+          <pre><code><span class="tok-cmt">C6:C17  Data Validation &gt; List &gt; Source</span>
+<span class="tok-op">=</span><span class="tok-ref">CategoryList</span>                        <span class="tok-cmt">→ Stationery · IT · Benefits · Facilities</span>
+
+<span class="tok-cmt">D6:D17  Data Validation &gt; List &gt; Source</span>
+<span class="tok-op">=</span><span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>)                       <span class="tok-cmt">→ if C6 is Stationery, returns the range of the defined name Stationery</span>
+
+<span class="tok-cmt">I6  check (does the pair match? · guide #4's conditional formatting paints match green, mismatch red)</span>
+<span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-fn">IFERROR</span>(<span class="tok-fn">IF</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>),<span class="tok-ref">$D6</span>)<span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">"Category mismatch"</span>,<span class="tok-str">"Match"</span>),<span class="tok-str">"Check category"</span>))</code></pre>
+        </div>
+        <p>
+          <code>INDIRECT(text)</code> <strong>turns text into a reference</strong>. If C6 says “IT”, <code>INDIRECT($C6)</code>
+          returns the four cells that the defined name <code>IT</code> points at (<code>$C$27:$C$30</code>) as a list. Change C6
+          and the D drop-down switches to that category's four subcategories at once.
+        </p>
+
+        <h3>Guarding it — “pick a category first” and the mismatch check</h3>
+        <p>
+          Two accidents happen all the time with dependent drop-downs: pressing the subcategory <strong>before choosing a
+          category</strong>, and <strong>changing the category while an old subcategory stays behind</strong>. The workbook
+          handles both.
+        </p>
+        <ul>
+          <li><strong>When the category is blank</strong> — <code>INDIRECT($C6)</code> looks for an empty name, errors and the list will not open. The D rule carries the error title “Choose a category first” and the message “Pick the category in column C first, then choose from that list.” so the user knows the next step.</li>
+          <li><strong>When the category changed but the subcategory stayed</strong> — data validation <strong>does not clear values already entered</strong>. The “Check” formula in column I therefore tests <code>COUNTIF(INDIRECT($C6),$D6)</code> — is the subcategory inside the current category's list? — and shows <strong>“Category mismatch”</strong> when it is not. Guide #4's conditional formatting paints match green and mismatch red.</li>
+          <li><strong>When the category text has no defined name</strong> — <code>INDIRECT</code> raises <code>#REF!</code>, and <code>IFERROR</code> turns it into “Check category” so the formula never breaks.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>C6 category</th><th>D6 subcategory</th><th>What the D6 list shows</th><th>I6 check</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td>Stationery</td><td>Pens &amp; pencils</td><td>Pens &amp; pencils · Paper &amp; envelopes · Desk accessories · Files &amp; binders</td><td class="yes">Match</td></tr>
+              <tr><td>IT</td><td>Pens &amp; pencils (left behind)</td><td>Monitors &amp; peripherals · Cables &amp; adapters · Storage · Software</td><td class="no">Category mismatch</td></tr>
+              <tr><td>IT</td><td>Software</td><td>Monitors &amp; peripherals · Cables &amp; adapters · Storage · Software</td><td class="yes">Match</td></tr>
+              <tr><td>(blank)</td><td>(nothing selectable)</td><td>The list will not open — “Choose a category first”</td><td>—</td></tr>
+              <tr><td>Nowhere</td><td>anything</td><td>—</td><td>Check category</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 5. Change C6 and D6 and watch the check column react — all ten sample rows match, and their amounts total $3,642</p>
+        <p>
+          That check formula is the partner of guide #4's <strong>conditional formatting</strong>: the rules
+          <code>=$I6="Match"</code> (green) and <code>=AND($I6&lt;&gt;"",$I6&lt;&gt;"Match")</code> (red) on
+          <code>I6:I17</code> make a wrong pair impossible to miss.
+        </p>
+
+        <h2 id="form"><span class="num">4</span>③ A working input form — 8 rules against duplicates, typos and blanks</h2>
+        <p>
+          The last sheet is a <strong>supply purchase request form</strong>. It combines the two patterns and adds the
+          guardrails real forms need: one row takes a <strong>request ID, date, category, subcategory, item, quantity,
+          estimated amount and status</strong>, and <strong>8 rules</strong> refuse bad input. Column I, “Check”, looks at the
+          values again after validation and reports “OK”, “Duplicate request ID”, “Missing required field” or
+          “Category mismatch”.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-input-form-en.png"
+               alt="The 4_Input_Form sheet: REQ-001 to REQ-010 with request date, category, subcategory, item, quantity, estimated amount and status; column I shows a green 'OK' on every row. I6 is selected and the formula bar shows the check formula that tests duplicate IDs, missing required fields and category mismatch. Row 19 summarises 'Requests 10 · OK 10 · needs attention 0' and row 20 shows total estimate 3,642 with received + in review 5. Below, the validation panel lists the 8 rules (A custom COUNTIF, B date between, C list CategoryList, D list INDIRECT($C6), E custom AND/LEN/TRIM, F whole number 1-99, G decimal above 0, H list StatusList)."
+               width="3000" height="2728" loading="lazy">
+          <figcaption>Figure 3. 4_Input_Form — eight rules refuse bad input, and the check column plus a summary show the result in one line. Rows 16–17 are blank input rows.</figcaption>
+        </figure>
+
+        <h3>The eight rules — what they block and what they say</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Applies to</th><th>Type · condition</th><th>Source / formula</th><th>Error title · message</th><th>Blocks</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>A6:A17</code> request ID</td><td>Custom</td><td><code class="wrap">=COUNTIF($A$6:$A$17,A6)=1</code></td><td>This request ID already exists — register once</td><td>Duplicate IDs</td></tr>
+              <tr><td><code>B6:B17</code> date</td><td>Date · between</td><td><code>2026-01-01 – 2027-12-31</code></td><td>Check the date — outside the range is refused</td><td>Typo years, far-future dates</td></tr>
+              <tr><td><code>C6:C17</code> category</td><td>List</td><td><code>=CategoryList</code></td><td>Choose a category — one of four</td><td>Typos and blanks</td></tr>
+              <tr class="is-match"><td><code>D6:D17</code> subcategory</td><td>List · INDIRECT</td><td><code>=INDIRECT($C6)</code></td><td>Choose a category first — start with column C</td><td>Subcategories from another category</td></tr>
+              <tr><td><code>E6:E17</code> item</td><td>Custom</td><td><code class="wrap">=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code></td><td>Enter an item — 2 characters or more</td><td>Blanks and single characters</td></tr>
+              <tr><td><code>F6:F17</code> quantity</td><td>Whole number · between</td><td><code>1 – 99</code></td><td>Quantity 1–99 — whole numbers only</td><td>0, fractions, absurd counts</td></tr>
+              <tr><td><code>G6:G17</code> amount</td><td>Decimal · greater than</td><td><code>&gt; 0</code></td><td>Check the amount — above 0</td><td>0, negatives, text</td></tr>
+              <tr><td><code>H6:H17</code> status</td><td>List</td><td><code>=StatusList</code></td><td>Choose a status — one of five</td><td>Status typos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 6. The eight data-validation rules on 4_Input_Form — all style “Stop”, with “Ignore blank” switched off so a required cell cannot be left empty</p>
+
+        <h3>Blocking duplicates — a custom COUNTIF rule</h3>
+        <p>
+          “The same ID twice” is not a list, so a list rule cannot stop it. Switch Allow to <strong>Custom</strong> and enter
+          <code>=COUNTIF($A$6:$A$17,A6)=1</code> — “true only when my ID appears exactly once in this range”. Type an existing
+          <code>REQ-002</code> into A16 and COUNTIF returns 2, the test is false, and “This request ID already exists” blocks
+          the entry. The range in the formula is anchored (<code>$A$6:$A$17</code>) while the tested cell (<code>A6</code>)
+          stays relative, so it walks down to A7, A8…
+        </p>
+
+        <h3>Blocking blanks and single characters — ignore-blank off, LEN(TRIM(…))</h3>
+        <p>
+          Turning off “Ignore blank” stops empty cells for list rules, but a free-text column (item) needs its own rule. The
+          workbook uses <code>=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code>, which refuses empty cells, cells holding only spaces,
+          and one-character entries. <code>TRIM</code> strips leading and trailing spaces, so “  pen ” is caught too.
+        </p>
+
+        <h3>The check column — the safety net for pasted values</h3>
+        <p>
+          There is one important limit: <strong>data validation only fires on typed input</strong>. Values pasted from another
+          sheet, or written by a macro or an external connection, slip through. So the workbook checks again with a formula
+          in column I.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_Input_Form!I6 check · B19 summary</span></div>
+          <pre><code><span class="tok-cmt">I6  check (reports the first problem it finds, from the top)</span>
+<span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$A6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$A$6:$A$17</span>,<span class="tok-ref">$A6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>,<span class="tok-str">"Duplicate request ID"</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$B6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$E6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$F6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">"Missing required field"</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">IFERROR</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>),<span class="tok-ref">$D6</span>),<span class="tok-num">0</span>)<span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">"Category mismatch"</span>,<span class="tok-str">"OK"</span>))))
+
+<span class="tok-cmt">B19  one-line summary</span>
+<span class="tok-op">=</span><span class="tok-str">"Requests "</span><span class="tok-op">&amp;</span><span class="tok-fn">COUNTA</span>(<span class="tok-ref">$A$6:$A$17</span>)<span class="tok-op">&amp;</span><span class="tok-str">" · OK "</span><span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"OK"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" · needs attention "</span>
+<span class="tok-op">&amp;</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"Duplicate request ID"</span>)<span class="tok-op">+</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"Missing required field"</span>)<span class="tok-op">+</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"Category mismatch"</span>))</code></pre>
+        </div>
+        <p>
+          The check column reports <strong>only the first problem it meets, top down</strong>. A duplicate ID ends it; if the
+          ID is fine it looks for blanks, and if those are fine it compares the category and subcategory. The ten sample rows
+          are all clean, so the summary reads <strong>“Requests 10 · OK 10 · needs attention 0”</strong>, the estimated
+          amounts total <strong>$3,642</strong>, and <strong>5</strong> requests are received or in review (3 + 2). Paste REQ-002
+          into A16 and the check column flips to “Duplicate request ID” and the summary's attention count grows by one.
+        </p>
+
+        <h2 id="ux"><span class="num">5</span>Writing better messages, and moving to Google Sheets</h2>
+        <h3>“Why it was refused + what to do next”</h3>
+        <p>
+          The validation dialog has three tabs: <strong>Settings</strong> for the rule, <strong>Error Alert</strong> for the
+          popup, and <strong>Input Message</strong> for the tooltip shown when the cell is selected. The default message
+          (“The value you entered is not valid.”) tells the user nothing. Writing your own <strong>title (one bold line)</strong>
+          and <strong>message (the next action)</strong> produces “Pick from the list / Only items that are in the list can be
+          entered.” and “Choose a category first / Pick the category in column C first, then choose from that list.”
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Error style</th><th>Behaviour</th><th>Use it for</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td><strong>Stop</strong></td><td>The bad value is not accepted at all (every rule here)</td><td>Values that must never be wrong — IDs, codes</td></tr>
+              <tr><td>Warning</td><td>Asks yes/no; yes keeps the value</td><td>Values with legitimate exceptions</td></tr>
+              <tr><td>Information</td><td>Shows a note and accepts the value</td><td>A gentle hint, not a gate</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 7. The three error styles — if the list must occasionally accept an outsider, use Warning instead of Stop</p>
+
+        <h3>What changes in Google Sheets</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>Excel</th><th>Google Sheets</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Making a drop-down</td><td>Data &gt; Data Validation &gt; List</td><td>Data &gt; Data validation &gt; Criteria: Dropdown (or cell menu &gt; Dropdown)</td></tr>
+              <tr><td>List source</td><td>Defined name <code>=ExpenseItem</code> or a range</td><td>Criteria “From a range” and pick the cells</td></tr>
+              <tr><td>Dependent drop-down</td><td><code>=INDIRECT($C6)</code> in the source</td><td>Create named ranges (<code>Stationery</code>…), set criteria to “Formula” and enter <code>=INDIRECT($C6)</code></td></tr>
+              <tr><td>Error message</td><td>Error title + message + input message</td><td>“Reject input” checkbox + help text</td></tr>
+              <tr class="is-match"><td>Forbidding blanks</td><td>Untick “Ignore blank” + a custom formula</td><td>No such option → catch it with a check-column formula</td></tr>
+              <tr><td>Forbidding duplicates</td><td>Custom <code>COUNTIF(...)=1</code></td><td>The same custom formula under “Formula” criteria</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 8. Excel ↔ Google Sheets — <code>XLOOKUP</code>, <code>INDIRECT</code>, <code>COUNTIF</code> and <code>IFERROR</code> keep the same syntax</p>
+        <p>
+          Uploading the .xlsx to Google Sheets carries over most named ranges and validations. Some list sources may show as
+          empty and “ignore blank” disappears, so after the import check <strong>Data &gt; Data validation</strong> and
+          <strong>Data &gt; Named ranges</strong> once.
+        </p>
+
+        <h2 id="workbook"><span class="num">6</span>What is in the workbook, and how it was checked</h2>
+        <p>
+          One file holds every rule and formula in this guide. <strong>Blue cells are inputs</strong>, grey cells are formulas,
+          and every sheet already carries its drop-downs and checks, so change a value and watch what happens. No macros;
+          opens in Excel 2007 and later.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Sheet</th><th>Contents</th><th>Rules · defined names</th><th>Try changing</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1_How_to_use</code></td><td>An answer key of 11 rules · the 12 defined names · the four steps · fallbacks · FAQ</td><td>—</td><td>Just read it</td></tr>
+              <tr><td><code>2_Basic_Dropdown</code></td><td>10 expense rows + 2 spare (A6:J17), XLOOKUP fill-in</td><td>1 rule · 6 names</td><td>C6 from Food to Transport</td></tr>
+              <tr><td><code>3_Dependent_Dropdown</code></td><td>10 supply requests + 2 spare (A6:I17), category → subcategory, check column</td><td>2 rules · 2 conditional formats · 5 names</td><td>C6 from Stationery to IT</td></tr>
+              <tr class="is-match"><td><code>4_Input_Form</code></td><td>10 purchase request rows + 2 blank (A6:I17), two summary lines</td><td>8 rules · 2 conditional formats · 3 name groups</td><td>Type REQ-002 in A16 for the duplicate error</td></tr>
+              <tr><td><code>5_Reference_Data</code></td><td>Table A: 8 expense codes · Table B: 5 statuses · Table C: 4×4 categories</td><td>Source of all 12 names · 4 formulas</td><td>Rename A7 from Food to Meals</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 9. The five sheets — 11 validation rules, 12 defined names, 119 formulas, 4 conditional-formatting rules, no macros</p>
+        <ul class="dl-list">
+          <li><strong>C6 from Food to Transport</strong> — on sheet 2 the code becomes E-1002, the account Travel &amp; transport, the rate 10 % → 0 %, VAT $12 → $0 and the total $132 → $550; the overall total moves from 5,569 to 5,987.</li>
+          <li><strong>C16 “Gifts &amp; events”, H16 500</strong> — code E-1007, account Entertainment, evidence Tax invoice, rate 10 %, VAT $50, total $550 fill themselves in; the totals become net 5,890 · VAT 229 · 6,119.</li>
+          <li><strong>C6 from Stationery to IT</strong> — the D6 list switches to Monitors &amp; peripherals, Cables &amp; adapters, Storage, Software. Whatever D6 held from Stationery is no longer in the list, so I6 turns red “Category mismatch”; pick Software and it returns to “Match”.</li>
+          <li><strong>Type REQ-002 in A16</strong> — the duplicate rule blocks it with “This request ID already exists”. If a duplicate arrives by paste, I6/I16 show “Duplicate request ID” and the summary's attention count rises.</li>
+          <li><strong>Type “a” or “  pen ” in E6</strong> — after TRIM the length is 1, so “Enter an item” blocks it. Quantity 0 or 1.5 is refused by “Quantity 1–99”.</li>
+        </ul>
+        <p>
+          Verification (independent of the workbook builder) ran in six passes. ① Sheet order, recalculation, absence of
+          macros and all 12 defined names (name, exact range, list values) were read back from the file and compared. ② The
+          <strong>11 validation rules</strong> were compared field by field — range, type, operator, source formula, ignore-blank,
+          error style/title/message, input title/message. ③ A separate validator applied the rules to the stored values:
+          <strong>110 validated cells all accepted</strong>, and <strong>38 kinds of bad input all refused</strong> (duplicate ID,
+          out-of-range date, unknown category, wrong subcategory, one-character item, 0 or fractional quantity, negative
+          amount) — a reverse test that proves the rules actually bite. ④ All <strong>119 formulas</strong> were evaluated from
+          their stored text by a purpose-built evaluator and compared with a plain-Python model over <strong>13 scenarios</strong>
+          (item changed, spare row filled, entry cleared, unknown item; category changed, mismatch fixed, spare row added,
+          unknown category; duplicate ID, required field missing, subcategory mismatch, unknown category). ⑤ The same
+          scenarios were recalculated with the <code>formulas</code> engine, adding 1,222 further cell comparisons; the 25 cells
+          whose <code>INDIRECT</code> resolves a defined name were covered by the standalone evaluator because that engine
+          cannot resolve them. ⑥ The four conditional-formatting rules and the per-cell result were simulated, and a scan for
+          personal information found nothing. English edition: <strong>2,528 checks · 0 failures</strong>.
+        </p>
+        <p>
+          Figures 1–3 are sheet captures drawn from the workbook's real values, rules and colours; the colours of the check
+          columns were computed with the same rules Excel applies to conditional formats.
+        </p>
+
+        <h2 id="mistakes"><span class="num">7</span>Six mistakes that keep coming back</h2>
+        <h3>① The drop-down arrow is missing</h3>
+        <p>
+          In Data Validation &gt; Settings, check that Allow is “List” and that “In-cell dropdown” is ticked. A partially
+          selected range or a protected sheet also hides the arrow. (In the file format the <code>showDropDown</code>
+          attribute is inverted: when you build an .xlsx by hand it must be <code>0</code> for the arrow to show.)
+        </p>
+        <h3>② “The list is empty” even though the values are there</h3>
+        <p>
+          When the source lives on another sheet, wrap it in a defined name or write the sheet name in single quotes:
+          <code>'5_Reference_Data'!$A$7:$A$14</code>. A blank inside the range cuts the list off at that point, so keep the list
+          contiguous.
+        </p>
+        <h3>③ The dependent list does not change</h3>
+        <p>
+          Three things: ① the category word and the defined name must match exactly (spaces included) ② the subcategory
+          rule's source must be <code>=INDIRECT($C6)</code> ③ the first row of the subcategory range must equal the row in the
+          C reference (<code>6</code>). If the list stays put after changing C6 to IT, the defined name usually still points at
+          the Stationery column.
+        </p>
+        <h3>④ “Ignore blank” is on, so blanks pass</h3>
+        <p>
+          With “Ignore blank” ticked, an empty cell is always allowed. To make a field mandatory, untick it and add a custom
+          rule such as <code>=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code> to text fields.
+        </p>
+        <h3>⑤ A pasted value passes validation</h3>
+        <p>
+          Data validation fires on typed input only. Values pasted from another sheet or written by a macro bypass it, which
+          is why sheet 4 keeps the column I check built on <code>COUNTIF</code> and <code>IF</code> plus conditional
+          formatting.
+        </p>
+        <h3>⑥ A defined name looks like a cell reference</h3>
+        <p>
+          Names such as <code>E1001</code>, or names containing spaces or hyphens, cannot be created. Use words like
+          <code>ExpenseItem</code> or <code>Stationery</code>. Deleting a defined name turns every drop-down and formula that
+          uses it into <code>#NAME?</code>.
+        </p>
+
+        <h2 id="related"><span class="num">8</span>Keep reading: guide #4, and guides #1–2</h2>
+        <p>
+          Once input is clean, the next step is <strong>putting colour and conditions on the values</strong>. Guide #4's
+          conditional formatting paints this guide's “Check” columns green and red, and guide #1's XLOOKUP is the engine
+          behind sheet 2.
+        </p>
+        <div class="callout">
+          <span class="badge">Guide #4</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">Conditional Formatting in Practice — Whole-row Colour, Duplicates, Budget Alert</a></strong> — <code>=$D6="Done"</code> for whole rows, COUNTIF duplicate flags, an over-budget alert and a data bar. The green/red check columns in this guide are the same rules.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Guide #1</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/xlookup-multi-criteria.html">XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide</a></strong> — left lookups, the <code>(criteria1)*(criteria2)</code> pattern, INDEX/MATCH fallbacks and the sample order workbook.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Guide #2</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">SUMIFS &amp; COUNTIFS: Build a Monthly Budget Tracker That Totals Itself</a></strong> — the next step: totals by the category you picked in a drop-down, plus counts, shares and date ranges.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Template</span>
+          <div>
+            <p><strong>Want these drop-downs in a real household budget?</strong> The SheetLab <strong>2027 household budget</strong> template (Excel and Google Sheets, automatic totals) includes category drop-downs and automatic summaries. Search <strong>“시트랩웍스”</strong> on Kmong to find it.</p>
+          </div>
+        </div>
+
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>How do I create an Excel drop-down list?</summary>
+            <div class="faq-body">Select the range (for example <code>C6:C17</code>), open <strong>Data &gt; Data Validation &gt; Settings</strong>, set Allow to “List”, and put a defined name such as <code>=ExpenseItem</code>, a range such as <code>='5_Reference_Data'!$A$7:$A$14</code>, or a comma list such as <code>"Done,In progress,Delayed,On hold"</code> in Source. “In-cell dropdown” must be ticked for the arrow to appear.</div>
+          </details>
+          <details>
+            <summary>Why does a dependent drop-down use =INDIRECT($C6)?</summary>
+            <div class="faq-body"><code>INDIRECT</code> turns text into a reference, so <code>=INDIRECT($C6)</code> takes the word in C6 and looks for a defined name with exactly that name. If C6 holds Stationery, the list is the defined name <code>Stationery</code> and its subcategory range. Change the category and the subcategory list follows — as long as the word and the name match exactly.</div>
+          </details>
+          <details>
+            <summary>How do I allow values outside the list?</summary>
+            <div class="faq-body">On the Error Alert tab, change the style from Stop to Warning or Information. Warning asks “keep this value?” and keeps it if the user agrees; Stop with an error message refuses anything outside the list.</div>
+          </details>
+          <details>
+            <summary>Do dependent drop-downs work in Google Sheets?</summary>
+            <div class="faq-body">Yes. Create named ranges for the categories (Data &gt; Named ranges), then in the subcategory cells set <strong>Data &gt; Data validation</strong>, criteria “Formula”, and enter <code>=INDIRECT($C6)</code>. Uploading the .xlsx keeps most named ranges and validations, but check them once after the import.</div>
+          </details>
+          <details>
+            <summary>Why does a pasted value pass data validation?</summary>
+            <div class="faq-body">Data validation only fires on typed input; values pasted from another sheet, or written by a macro or an external connection, bypass it. That is why the workbook keeps a check column (I) with <code>COUNTIF</code> and <code>IF</code> plus conditional formatting, so anything that slipped in is still caught.</div>
+          </details>
+          <details>
+            <summary>XLOOKUP shows #NAME? in Excel 2019.</summary>
+            <div class="faq-body">XLOOKUP arrived with Excel 365 and Excel 2021. Replace columns D–G with the VLOOKUP fallback <code>=IF($C6="","",VLOOKUP($C6,ExpenseTable,2,FALSE))</code> and it runs in Excel 2007 and later; the third argument (2 to 5) picks code, account, VAT rate or evidence.</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>Try it on the workbook</h2>
+          <p>Change the item in C6, change the category, paste a duplicate ID into A16 — and watch the drop-downs, the fill-in and the checks react.</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/dropdown-dependent-practice-en.xlsx" download>⬇ Get the free workbook</a>
+      </div>
+
+      <nav class="article-nav" aria-label="Read in another language">
+        <span>Read in another language:</span>
+        <span>
+          <a href="/sheetlab/ko/posts/dropdown-list-dependent-validation.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/ja/posts/dropdown-list-dependent-validation.html" hreflang="ja" lang="ja">日本語</a> ·
+          <a href="/sheetlab/en/">All English guides</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/en/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>Practical Excel &amp; Google Sheets guides with free, ready-to-use templates.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/ja/">日本語</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub repository</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

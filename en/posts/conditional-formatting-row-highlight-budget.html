@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditional Formatting in Excel: Colour a Whole Row, Flag Duplicates, Warn on Budget | SheetLab</title>
+  <meta name="description" content="Three conditional-formatting patterns that do the checking for you: colour the whole row (= $D6=&quot;Done&quot;), flag duplicate codes with COUNTIF, and warn when spending passes the budget. Free practice workbook (.xlsx, 4 sheets, 10 rules) included.">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Conditional Formatting in Excel: Colour a Whole Row, Flag Duplicates, Warn on Budget">
+  <meta property="og:description" content="A whole-row rule with =$D6=&quot;Done&quot;, COUNTIF duplicate flags, a budget alert and a data bar — with a free practice workbook and 948 verification checks.">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-en.png">
+  <meta property="og:image:width" content="3000">
+  <meta property="og:image:height" content="2236">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="article:published_time" content="2027-01-02">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Conditional Formatting in Excel: Colour a Whole Row, Flag Duplicates, Warn on Budget">
+  <meta name="twitter:description" content="Whole-row colour (=$D6=&quot;Done&quot;), duplicate flags, budget alert and data bar — with a free practice workbook.">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-en.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Conditional Formatting in Excel: Colour a Whole Row, Flag Duplicates, Warn on Budget",
+    "description": "How to build a whole-row colour rule (=$D6=\"Done\"), flag duplicate codes with COUNTIF, and add an over-budget alert with a usage data bar, plus a free practice workbook.",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/conditional-formatting-budget-alert-en.png",
+    "datePublished": "2027-01-02",
+    "dateModified": "2027-01-02",
+    "inLanguage": "en",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which Excel versions support formula-based conditional formatting?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Excel 2007 and later, Microsoft 365, Google Sheets and LibreOffice Calc all run the rules in this guide (comparisons, AND, OR, COUNTIF) unchanged, and all four have data bars and rule priority."}
+      },
+      {
+        "@type": "Question",
+        "name": "Only one cell gets coloured instead of the whole row — what do I check?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Three things: the range must span the columns of the row (A6:G17, not D6:D17), the formula must lock the status column with $ ($D6, not D6), and the first row of the range must match the row number in the formula (both 6)."}
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use the same rules in Google Sheets?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Yes. Format > Conditional formatting > Add another rule, set the range to A6:G17 and put =$D6=\"Done\" in \"Custom formula is\". COUNTIF and AND behave the same way; rules are evaluated top to bottom and \"Stop if true\" sets priority."}
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove all conditional-formatting rules at once?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Home > Conditional Formatting > Clear Rules > Clear Rules from Selected Cells or Clear Rules from Entire Sheet. That is different from Clear Formats, which also removes manual fills, borders and number formats."}
+      },
+      {
+        "@type": "Question",
+        "name": "How do I flag only the second and later copies of a duplicate?",
+        "acceptedAnswer": {"@type": "Answer", "text": "Make the end of the COUNTIF range relative so it grows with the row: =AND($B6<>\"\",COUNTIF($B$6:$B6,$B6)>1). The first copy counts 1 and is skipped; from the second copy on the condition is true. Put this rule above (priority 1) the whole-row rule so its colour wins."}
+      },
+      {
+        "@type": "Question",
+        "name": "I want the alert even when the budget is 0.",
+        "acceptedAnswer": {"@type": "Answer", "text": "Drop $B6>0 from the red rule =AND($B6>0,$C6>$B6) and the row goes red whenever spending is above a zero budget. Keep a guard against blank rows (=AND($C6<>\"\",$C6>$B6)) and align the status formula in column F: =IF(B6=0,IF(C6>0,\"Over\",\"\"), …)."}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/en/" aria-label="SheetLab English home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">EN</span>
+      </a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html" hreflang="en" lang="en" aria-current="page">English</a>
+        <a href="/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html" hreflang="ja" lang="ja">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/en/">English</a></li>
+          <li aria-current="page">Conditional formatting in practice</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · Conditional formatting · 2027-01-02</span>
+        <h1>Conditional Formatting in Excel: Colour a Whole Row, Flag Duplicates, Warn on Budget</h1>
+        <p class="lede">
+          A long table is already past you by the time your eyes get there. This guide builds three rules that do the
+          looking for you: <strong>colour the whole row</strong> whose status says Done, <strong>flag the second copy</strong>
+          of a duplicated code, and <strong>turn a budget row red</strong> the moment spending passes it — all with one
+          kind of rule, <em>Use a formula to determine which cells to format</em>. A
+          <strong>free practice workbook (.xlsx, 4 sheets, 10 rules)</strong> comes with it.
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2027-01-02">January 2, 2027</time></span>
+          <span>13 min read</span>
+          <span>Excel 2007+ · Excel 365 · Google Sheets</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          Conditional formatting is not a decoration tool. It is <strong>a way to make Excel keep checking a condition
+          for you</strong>. Paint a cell by hand and the colour stays after the value changes; a conditional format
+          <strong>changes colour the moment the value does.</strong> Set it once and errors, duplicates and overspends
+          are caught by the rule instead of by your eyes.
+        </p>
+        <p>
+          The three patterns here are the ones that come up most at work:
+          ① <strong>whole-row colour</strong> by status (<code>=$D6="Done"</code>), ② <strong>duplicate flags</strong>, and
+          ③ <strong>an over-budget alert</strong>. All three use the same rule type:
+          “Use a formula to determine which cells to format”.
+        </p>
+        <p>
+          The workbook holds 4 sheets, 10 conditional-formatting rules and 37 formulas. Every rule was read back from the
+          file — range, priority, formula and colour — then evaluated cell by cell, and the sheet-4 formulas were
+          recalculated with an independent engine: <strong>948 checks, 0 failures</strong> for this English edition.
+          All names, amounts and dates are fictional.
+        </p>
+
+        <div class="callout">
+          <span class="badge">Summary</span>
+          <div>
+            <p><strong>① Whole-row colour</strong> — range <code>A6:G17</code>, formula <code>=$D6="Done"</code>. The column is locked with <code>$D</code> and the row stays relative, so the rule written for row 6 walks down to 7, 8…</p>
+            <p><strong>② Duplicates</strong> — whole row <code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B$19,$B6)&gt;1)</code>; second copy on, code cell only <code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B6,$B6)&gt;1)</code>.</p>
+            <p><strong>③ Budget alert</strong> — a status column (F) built from formulas, <code>=AND($B6&gt;0,$C6&gt;$B6)</code> in red · <code>=AND($B6&gt;0,$E6&gt;=0.9,$C6&lt;=$B6)</code> in amber · a data bar on column E.</p>
+            <p><strong>Example result</strong> — <strong>$2,404</strong> of a <strong>$2,560</strong> budget (93.9 %): <strong>2 over · 5 near · 3 OK</strong>, result line <strong>“Within budget — $156 left (6.1 % spare)”</strong>.</p>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">conditional-formatting-practice-en.xlsx</span>
+            <div class="dl-meta">Excel workbook · 17 KB · 4 sheets · 10 conditional-formatting rules · 37 formulas · no macros</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/conditional-formatting-practice-en.xlsx" download>
+              <span aria-hidden="true">⬇</span> Download the free workbook
+            </a>
+          </div>
+        </div>
+
+        <h2 id="basics"><span class="num">1</span>Where the rule lives, in four steps — and what <code>$</code> means</h2>
+        <p>
+          On the ribbon, <strong>Home &gt; Conditional Formatting &gt; New Rule</strong> offers several kinds. “Highlight
+          Cells Rules” is for simple comparisons; when you need a column on another sheet, or two conditions at once, you
+          take the last entry, <strong>“Use a formula to determine which cells to format”</strong>. All three rules in this
+          guide are that kind.
+        </p>
+        <ol class="steps">
+          <li><strong>Select the range first</strong> — the table's data range, e.g. <code>A6:G17</code>. Leave the header out, and make sure the <strong>first row</strong> of the range is the row your formula is written for.</li>
+          <li><strong>Home &gt; Conditional Formatting &gt; New Rule &gt; “Use a formula…”</strong> — the preview box shows which cells turn true.</li>
+          <li><strong>Type the formula</strong> — <code>=$D6="Done"</code>. Keep the leading equals sign and wrap the text in plain double quotes; curly quotes from a word processor stop the rule from working.</li>
+          <li><strong>Format &gt; Fill, pick a colour, OK</strong> — order and range can be changed later in Home &gt; Conditional Formatting &gt; <strong>Manage Rules</strong>.</li>
+        </ol>
+        <p>
+          Now the part that matters most. Read a conditional-formatting formula <strong>from the top-left cell of the
+          range</strong>. Range <code>A2:G100</code> means the formula is written for row 2: <code>=$D2="Done"</code>. Range
+          <code>A6:G17</code> means row 6: <code>=$D6="Done"</code>. In this workbook the title and notes sit in rows 1–4,
+          the header in row 5 and the data starts in row 6, which is where <code>=$D6</code> comes from.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Rule formula</th><th>What moves inside the range</th><th>Result</th><th>Use it for</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>=D6="Done"</code></td><td>Both row and column</td><td>Each cell compares itself</td><td>Colour that cell only (e.g. just the status cell)</td></tr>
+              <tr class="is-match"><td><code>=$D6="Done"</code></td><td>Row moves, column D is locked</td><td>Every column reads column D of its own row</td><td>Whole-row colour (the base pattern)</td></tr>
+              <tr><td><code>=D$6="Done"</code></td><td>Column moves, row 6 is locked</td><td>Every row reads row 6 of its own column</td><td>Whole-column colour (header based)</td></tr>
+              <tr><td><code>=$D$6="Done"</code></td><td>Nothing moves</td><td>Every cell reads D6 alone</td><td>Compare against one fixed threshold cell</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 1. The position of <code>$</code> decides what moves — whole-row colour locks the column only, as in <code>=$D6</code></p>
+        <p>
+          In short, <code>$</code> <strong>pins the column (or row) right after it</strong>. Everything unpinned slides by
+          one cell as the rule is applied to the next cell of the range. Apply <code>=D6="Done"</code> to <code>A6:G17</code>
+          and column A reads A6, column B reads B6, column C reads C6 — the wrong cells light up. Lock the row as well
+          (<code>=$D$6</code>) and every row reads D6, so a “Done” in the first row paints the twelve rows below it. That
+          is the classic mistake, and now you know its cause.
+        </p>
+        <p>
+          Two properties to remember. First, <strong>conditional formatting is painted on top of any fill you set by
+          hand</strong>: the status cells in column D are blue inputs, but a rule's green shows once the status is “Done”.
+          Second, when several rules hit the same cell, <strong>the higher rule (lower number) wins</strong>; ticking “Stop
+          If True” stops the rules below it from being evaluated at all.
+        </p>
+
+        <h2 id="row"><span class="num">2</span>① Colour the whole row — <code>=$D6="Done"</code></h2>
+        <p>
+          The most-used pattern of all. When the <strong>status in column D</strong> is “Done” the row turns green, “Delayed”
+          turns it red, “In progress” blue and “On hold” grey. Change that one cell and the task, owner, due date and note
+          join the same colour, so a glance tells you how far the list has got.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/conditional-formatting-row-duplicate-en.png"
+               alt="Top: the 2_Row_Highlight sheet — Done rows are green, In progress blue, Delayed red and On hold grey across A:G, with D11 selected and 'Delayed' in the formula bar. Bottom: the 3_Duplicates sheet — the rows holding A-1042 and A-1055 are amber and the code cells from the second copy on (B11, B14, B17) are red, while blank rows 18–19 stay white. Under each sheet sits the Conditional Formatting Rules Manager panel."
+               width="3000" height="4310" loading="lazy">
+          <figcaption>Figure 1. Top — ① whole-row colour (2_Row_Highlight, 4 rules, range A6:G17). Bottom — ② duplicate flags (3_Duplicates, 2 rules). The rules panel under each sheet shows the real priority, formula, range and colour.</figcaption>
+        </figure>
+
+        <h3>Four rules — same formula, different word</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Priority</th><th>Rule</th><th>Formula</th><th>Applies to</th><th>Format</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Delayed</td><td><code>=$D6="Delayed"</code></td><td>A6:G17</td><td>fill #FEE2E2 · font #991B1B</td></tr>
+              <tr><td>2</td><td>Done</td><td><code>=$D6="Done"</code></td><td>A6:G17</td><td>fill #D1FAE5 · font #065F46</td></tr>
+              <tr><td>3</td><td>In progress</td><td><code>=$D6="In progress"</code></td><td>A6:G17</td><td>fill #DBEAFE · font #1D4ED8</td></tr>
+              <tr><td>4</td><td>On hold</td><td><code>=$D6="On hold"</code></td><td>A6:G17</td><td>fill #E2E8F0 · font #475569</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 2. The four rules on 2_Row_Highlight — identical range and <code>$D6</code> structure, only the compared word changes</p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_Row_Highlight!A6:G17 · four conditional-formatting rules</span></div>
+          <pre><code><span class="tok-cmt">2_Row_Highlight!A6:G17  applies to (the whole row A:G)</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"Delayed"</span>      <span class="tok-cmt">→ fill #FEE2E2 · font #991B1B</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"Done"</span>         <span class="tok-cmt">→ fill #D1FAE5 · font #065F46</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"In progress"</span>  <span class="tok-cmt">→ fill #DBEAFE · font #1D4ED8</span>
+<span class="tok-op">=</span><span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"On hold"</span>      <span class="tok-cmt">→ fill #E2E8F0 · font #475569</span></code></pre>
+        </div>
+
+        <p>
+          The four compared words are mutually exclusive, so their order does not change any result. Rules do start
+          overlapping as you add more, though, so the workbook lists them in a readable order —
+          <strong>Delayed (1) → Done (2) → In progress (3) → On hold (4)</strong>. The twelve sample rows come out like this,
+          and the counts match a cell-by-cell evaluation of the stored rules:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Status (column D)</th><th>Rows coloured</th><th>Count</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Done → green</td><td>6 · 7 · 13 · 14 · 17</td><td>5</td></tr>
+              <tr><td>In progress → blue</td><td>8 · 9 · 10</td><td>3</td></tr>
+              <tr><td>Delayed → red</td><td>11 · 12</td><td>2</td></tr>
+              <tr><td>On hold → grey</td><td>15 · 16</td><td>2</td></tr>
+              <tr class="is-match"><th>Total</th><td>all 12 rows take their status colour</td><td>12</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 3. 2_Row_Highlight example — change D6:D17 and the A:G colour of that row follows at once</p>
+
+        <h3>One cell or the whole row</h3>
+        <p>
+          To colour <em>only the status cell</em>, set the range to <code>D6:D17</code> and drop the column lock:
+          <code>=D6="Done"</code>. Each cell then compares itself. To colour the <strong>whole row</strong>, span the
+          columns (<code>A6:G17</code>) and lock the status column (<code>$D</code>). Knowing that one difference removes
+          the whole “why is that odd column coloured?” family of problems.
+        </p>
+
+        <h3>Two conditions, or two statuses in one colour</h3>
+        <p>
+          <code>AND</code> and <code>OR</code> let you add as many conditions as you like — “In progress and due before
+          December 31”, or “Delayed or On hold, both red”.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_Row_Highlight!three variants</span></div>
+          <pre><code><span class="tok-cmt">two conditions (In progress and due on or before 12/31)</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"In progress"</span>, <span class="tok-ref">$E6</span><span class="tok-op">&lt;=</span><span class="tok-fn">DATE</span>(<span class="tok-num">2026</span>,<span class="tok-num">12</span>,<span class="tok-num">31</span>))
+
+<span class="tok-cmt">two statuses, one colour (Delayed or On hold)</span>
+<span class="tok-op">=</span><span class="tok-fn">OR</span>(<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"Delayed"</span>, <span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">"On hold"</span>)
+
+<span class="tok-cmt">one cell only (column D) — range D6:D17</span>
+<span class="tok-op">=</span><span class="tok-ref">D6</span><span class="tok-op">=</span><span class="tok-str">"Done"</span></code></pre>
+        </div>
+        <p>
+          Put a drop-down on the status column and the typos disappear: <strong>Data &gt; Data Validation &gt; List</strong>
+          with <code>Done,In progress,Delayed,On hold</code>. The rule text and the cell value then cannot drift apart. The
+          workbook already has that drop-down on D6:D17 (status) and F6:F17 (priority). Note that “In progress” and
+          “In  progress” (two spaces) are different strings — copy the wording from the list <strong>character for
+          character</strong>. Building drop-downs, and linking a value to other columns (XLOOKUP, dependent drop-downs with
+          INDIRECT), is <a href="/sheetlab/en/posts/dropdown-list-dependent-validation.html">guide #5</a>.
+        </p>
+
+        <h2 id="duplicate"><span class="num">3</span>② Flag duplicates — the built-in rule vs COUNTIF</h2>
+        <p>
+          In a list of IDs, applications or payment checks, the same value twice is the error. Excel has a built-in
+          duplicate highlighter, but <strong>colouring the whole row, or starting from the second copy, needs a formula
+          rule</strong>. The sample sheet keeps twelve application codes plus two blank rows (18–19) so you can see that
+          blanks stay white.
+        </p>
+
+        <h3>The built-in “Duplicate Values…” — three seconds, three limits</h3>
+        <p>
+          Select <code>B6:B19</code> and press <strong>Home &gt; Conditional Formatting &gt; Highlight Cells Rules &gt;
+          Duplicate Values</strong>: every repeated cell turns red at once. Quick, but ① only <strong>that cell</strong>
+          is coloured — the applicant and amount beside it stay plain, ② the first copy and the second are treated
+          identically, and ③ it cannot compare against another list or combine two columns into one key.
+        </p>
+
+        <h3>Two formula rules — amber row, then red from the second copy</h3>
+        <p>
+          Duplicates are counted with <code>COUNTIF</code>. <code>COUNTIF(range, value)</code> returns how many times the
+          value occurs, so anything above 1 is a duplicate. Wrap it in <code>AND</code> with <code>$B6&lt;&gt;""</code> so
+          blank rows never match.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>3_Duplicates!B6:B19 · A6:F19 · two rules</span></div>
+          <pre><code><span class="tok-cmt">B6:B19 (code cells) · priority 1 — red from the second copy</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&lt;&gt;</span><span class="tok-str">""</span>, <span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$B$6</span>:<span class="tok-ref">$B6</span>, <span class="tok-ref">$B6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>)    <span class="tok-cmt">→ fill #FEE2E2 · font #991B1B bold</span>
+
+<span class="tok-cmt">A6:F19 (whole row) · priority 2 — amber when duplicated</span>
+<span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&lt;&gt;</span><span class="tok-str">""</span>, <span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$B$6</span>:<span class="tok-ref">$B$19</span>, <span class="tok-ref">$B6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>)  <span class="tok-cmt">→ fill #FEF3C7 · font #92400E</span></code></pre>
+        </div>
+        <p>
+          The only difference between the two formulas is <strong>where the COUNTIF range ends</strong>. The whole-row rule
+          pins both ends (<code>$B$6:$B$19</code>) and counts the entire table from any row. The code-cell rule leaves the
+          end relative (<code>$B6</code>), so it counts up to the current row — <code>B6:B6</code> in row 6,
+          <code>B6:B11</code> in row 11. The first occurrence counts 1 (not &gt;1), the second counts 2 and up
+          (<code>&gt;1</code>), so <strong>only the second copy onwards</strong> turns red.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>App code (column B)</th><th>Rows it appears in</th><th>Whole row amber</th><th>Code cell red from 2nd</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td>A-1042</td><td>7 · 11 · 17 (three times)</td><td>7 · 11 · 17</td><td>11 · 17 (B11, B17)</td></tr>
+              <tr class="is-match"><td>A-1055</td><td>9 · 14 (twice)</td><td>9 · 14</td><td>14 (B14)</td></tr>
+              <tr><td>the other seven codes</td><td>once each</td><td>—</td><td>—</td></tr>
+              <tr><td>(blank rows)</td><td>18 · 19</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 4. 3_Duplicates example — five rows (7 · 9 · 11 · 14 · 17) turn amber, and the code cells of rows 11 · 14 · 17 turn red</p>
+        <p>
+          Order matters here. Both rules meet in the B cell of a duplicated row, so <strong>the code-cell rule must be
+          priority 1</strong> (on top) for its red to sit over the amber. Reverse them and whole duplicate rows stay amber
+          with no red cell at all. In Manage Rules, use the “↑” button to lift the code-cell rule.
+        </p>
+
+        <h3>Variations — another list, two columns, upper/lower case</h3>
+        <ul>
+          <li><strong>Value already in another table</strong> — <code>=COUNTIF($E$6:$E$20,$B6)&gt;0</code> flags anything in column B that already exists in the E6:E20 list.</li>
+          <li><strong>Two columns as one key</strong> — <code>=COUNTIFS($B$6:$B$19,$B6,$D$6:$D$19,$D6)&gt;1</code> only calls a row a duplicate when the code <em>and</em> the date match.</li>
+          <li><strong>Case-sensitive</strong> — COUNTIF ignores case. To treat <code>abc</code> and <code>ABC</code> as different, use <code>=SUMPRODUCT(--EXACT($B$6:$B$19,$B6))&gt;1</code>.</li>
+          <li><strong>Trailing spaces</strong> — values pasted from another system often carry a space and slip past the duplicate test. Compare a trimmed value: <code>COUNTIF($B$6:$B$19,TRIM($B6))&gt;1</code>.</li>
+        </ul>
+
+        <h2 id="budget"><span class="num">4</span>③ Over-budget alert — a status column, colours and a data bar</h2>
+        <p>
+          A budget sheet gets tiring because you re-check “did I overspend?” by hand. This sheet splits the work:
+          <strong>the formulas do the arithmetic, the conditional formats do the colour</strong>. Type budgets and spending
+          into the blue cells and remaining (D), usage (E), status (F), the total row and the result line all fill
+          themselves; rows over budget go red, rows at 90 % or more go amber.
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/conditional-formatting-budget-alert-en.png"
+               alt="The 4_Budget_Alert sheet: Food (106.3 %) and Coffee &amp; snacks (108.1 %) are red, the rows at 90 % or more are amber, and column E carries a usage data bar. The total row reads $2,404 of $2,560 (93.9 %) in amber, the result line says 'Within budget — $156 left (6.1% spare)' and the summary reads '2 over · 5 near · 3 OK'; F6 is selected and the formula bar shows the IF formula. Below, the rules manager shows the four rules."
+               width="3000" height="2236" loading="lazy">
+          <figcaption>Figure 2. 4_Budget_Alert — F6 is selected, so the formula bar shows the status formula. The two over-budget rows are red, the five “near” rows and the total row are amber, and column E carries the usage data bar.</figcaption>
+        </figure>
+
+        <h3>Step 1 — let the formulas calculate: remaining, usage, status</h3>
+        <p>
+          Do not stuff every condition into the conditional format. Build <strong>three calculation columns</strong> to the
+          right of the table first. Short rules follow, and the same columns feed sorting, filtering and
+          <code>COUNTIF</code> summaries — conditional formatting can only paint, it cannot filter or sort.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_Budget_Alert!D6 · E6 · F6</span></div>
+          <pre><code><span class="tok-cmt">D6 remaining</span>  <span class="tok-op">=</span><span class="tok-ref">B6</span><span class="tok-op">-</span><span class="tok-ref">C6</span>                        <span class="tok-cmt">→ negative means over budget</span>
+<span class="tok-cmt">E6 usage</span>      <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">C6</span><span class="tok-op">/</span><span class="tok-ref">B6</span>, <span class="tok-num">0</span>)          <span class="tok-cmt">→ 0 % when the budget is 0 (no #DIV/0!)</span>
+<span class="tok-cmt">F6 status</span>     <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">B6</span><span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">""</span>,<span class="tok-fn">IF</span>(<span class="tok-ref">C6</span><span class="tok-op">&gt;</span><span class="tok-ref">B6</span>,<span class="tok-str">"Over"</span>,<span class="tok-fn">IF</span>(<span class="tok-ref">E6</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>,<span class="tok-str">"Near"</span>,<span class="tok-str">"OK"</span>)))</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Cell</th><th>Formula</th><th>What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>D6</code></td><td><code>=B6-C6</code></td><td>Remaining budget — negative is the overspend</td></tr>
+              <tr><td><code>E6</code></td><td><code>=IF(B6&gt;0,C6/B6,0)</code></td><td>Usage rate — 0 % when the budget is 0, so no #DIV/0!</td></tr>
+              <tr><td><code>F6</code></td><td><code class="wrap">=IF(B6=0,"",IF(C6&gt;B6,"Over",IF(E6&gt;=0.9,"Near","OK")))</code></td><td>Status word — for filtering, sorting and counts</td></tr>
+              <tr><td><code>B16</code> · <code>C16</code></td><td><code>=SUM(B6:B15)</code> · <code>=SUM(C6:C15)</code></td><td>Budget and spending totals</td></tr>
+              <tr><td><code>D16</code></td><td><code>=B16-C16</code></td><td>Remaining on the total row</td></tr>
+              <tr><td><code>E16</code></td><td><code>=IF(B16&gt;0,C16/B16,0)</code></td><td>Overall usage</td></tr>
+              <tr><td><code>F16</code></td><td><code class="wrap">=IF(B16=0,"",IF(C16&gt;B16,"Over",IF(E16&gt;=0.9,"Near","OK")))</code></td><td>Total status — same thresholds as the total-row rule</td></tr>
+              <tr class="is-match"><td><code>B18</code> · <code>B19</code></td><td>Result line · category summary</td><td>A sentence such as “Within budget — $156 left (6.1% spare)”</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 5. The calculation columns on 4_Budget_Alert — 37 formula cells, all of which recalculate without an error in an independent engine</p>
+
+        <h3>Step 2 — let the colours do the talking: four rules</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Priority</th><th>Condition</th><th>Formula</th><th>Applies to</th><th>Format</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Spending &gt; budget (over)</td><td><code>=AND($B6&gt;0,$C6&gt;$B6)</code></td><td>A6:F15</td><td>fill #FEE2E2 · font #991B1B bold</td></tr>
+              <tr><td>2</td><td>90 % or more (before over)</td><td><code>=AND($B6&gt;0,$E6&gt;=0.9,$C6&lt;=$B6)</code></td><td>A6:F15</td><td>fill #FEF3C7 · font #92400E</td></tr>
+              <tr><td>3</td><td>Usage bar</td><td>data bar · minimum 0 · maximum 1 (100 %)</td><td>E6:E15</td><td>bar #10B981</td></tr>
+              <tr><td>4</td><td>Total 90 % or more</td><td><code>=AND($B$16&gt;0,$E$16&gt;=0.9)</code></td><td>A16:F16</td><td>fill #FEF3C7 · font #92400E</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 6. The four rules on 4_Budget_Alert — red for over, amber for 90 % and up, a data bar on E, and the total row checked separately with absolute refs <code>$B$16</code> · <code>$E$16</code></p>
+
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_Budget_Alert!four conditional-formatting rules</span></div>
+          <pre><code><span class="tok-cmt">A6:F15 · 1 over</span>     <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$C6</span><span class="tok-op">&gt;</span><span class="tok-ref">$B6</span>)         <span class="tok-cmt">→ red #FEE2E2 / #991B1B</span>
+<span class="tok-cmt">A6:F15 · 2 near</span>     <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B6</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$E6</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>, <span class="tok-ref">$C6</span><span class="tok-op">&lt;=</span><span class="tok-ref">$B6</span>)   <span class="tok-cmt">→ amber #FEF3C7 / #92400E</span>
+<span class="tok-cmt">A16:F16 · 4 total</span>   <span class="tok-op">=</span><span class="tok-fn">AND</span>(<span class="tok-ref">$B$16</span><span class="tok-op">&gt;</span><span class="tok-num">0</span>, <span class="tok-ref">$E$16</span><span class="tok-op">&gt;=</span><span class="tok-num">0.9</span>)       <span class="tok-cmt">→ amber total row</span>
+<span class="tok-cmt">E6:E15 · 3 bar</span>     data bar · minimum 0 · maximum 1 (100 %)   <span class="tok-cmt">→ #10B981</span></code></pre>
+        </div>
+        <p>
+          Three reasons the rules are split this way. First, both the red and amber rules include <code>$B6&gt;0</code> so
+          that <strong>a row with no budget never raises an alert</strong> — an empty row cannot pretend to be 0 % or over.
+          Second, the amber rule also requires <code>$C6&lt;=$B6</code> so <strong>an already over-budget row is not
+          repainted amber</strong> (an overspent row always satisfies <code>E6&gt;1</code> and would otherwise match the
+          90 % test). Third, the total row has its own range and absolute references (<code>$B$16</code>,
+          <code>$E$16</code>) because it never slides into another row.
+        </p>
+        <p>
+          Watch the <strong>100 % boundary</strong> too. Housing &amp; utilities ($500) and Health &amp; fitness ($240) are
+          spent exactly to the budget, so they are at 100.0 %. The red rule tests <code>$C6&gt;$B6</code> (strictly over),
+          so equality does not match it; the amber rule's <code>$E6&gt;=0.9</code> catches it as “Near”. If you want
+          “spent to the last cent” and “over” to look different, leave <code>&gt;</code> and <code>&gt;=</code> exactly as
+          they are.
+        </p>
+        <p>
+          The <strong>data bar</strong> sits only on <code>E6:E15</code> and shows how full each row's usage is by bar
+          length. Home &gt; Conditional Formatting &gt; Data Bars picks the colour; when building a rule, choose “Data Bar”
+          in the New Rule list. Because the scale is pinned to minimum 0 and maximum 1 (100 %), 100 % is a full bar and
+          106 % or 108 % simply fill it. Leave the maximum on automatic and the bar lengths rescale to the largest value
+          in the table, which makes “how full is this?” much harder to read.
+        </p>
+
+        <h3>Step 3 — the result line and the category summary</h3>
+        <p>
+          Below the total row sit two sentences. If total spending is above the total budget, one says “Over budget by …”;
+          otherwise it reports what is left and how much slack that is. The summary counts the status words in column F
+          with <code>COUNTIF</code>.
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_Budget_Alert!B18 · B19</span></div>
+          <pre><code><span class="tok-cmt">B18 result line</span>  <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">C16</span><span class="tok-op">&gt;</span><span class="tok-ref">B16</span>,
+                 <span class="tok-str">"Over budget by $"</span><span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-ref">C16</span><span class="tok-op">-</span><span class="tok-ref">B16</span>,<span class="tok-str">"#,##0"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" — trim your spending"</span>,
+                 <span class="tok-str">"Within budget — $"</span><span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-ref">B16</span><span class="tok-op">-</span><span class="tok-ref">C16</span>,<span class="tok-str">"#,##0"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" left ("</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">TEXT</span>(<span class="tok-fn">IF</span>(<span class="tok-ref">B16</span><span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-num">0</span>,<span class="tok-num">1</span><span class="tok-op">-</span><span class="tok-ref">E16</span>),<span class="tok-str">"0.0%"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" spare)"</span>)
+<span class="tok-cmt">B19 summary</span>      <span class="tok-op">=</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"Over"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" over · "</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"Near"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" near · "</span>
+                 <span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">F6</span>:<span class="tok-ref">F15</span>,<span class="tok-str">"OK"</span>)<span class="tok-op">&amp;</span><span class="tok-str">" OK"</span></code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Budget</th><th>Spent</th><th>Remaining</th><th>Used</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Food</td><td>$700</td><td>$744</td><td>-$44</td><td>106.3%</td><td class="no">Over</td></tr>
+              <tr><td>Transport &amp; phone</td><td>$360</td><td>$336</td><td>$24</td><td>93.3%</td><td>Near</td></tr>
+              <tr><td>Housing &amp; utilities</td><td>$500</td><td>$500</td><td>$0</td><td>100.0%</td><td>Near</td></tr>
+              <tr><td>Coffee &amp; snacks</td><td>$160</td><td>$173</td><td>-$13</td><td>108.1%</td><td class="no">Over</td></tr>
+              <tr><td>Shopping</td><td>$200</td><td>$184</td><td>$16</td><td>92.0%</td><td>Near</td></tr>
+              <tr><td>Hobbies &amp; culture</td><td>$120</td><td>$90</td><td>$30</td><td>75.0%</td><td>OK</td></tr>
+              <tr><td>Health &amp; fitness</td><td>$240</td><td>$240</td><td>$0</td><td>100.0%</td><td>Near</td></tr>
+              <tr><td>Gifts &amp; events</td><td>$100</td><td>$40</td><td>$60</td><td>40.0%</td><td>OK</td></tr>
+              <tr><td>Subscriptions</td><td>$80</td><td>$77</td><td>$3</td><td>96.3%</td><td>Near</td></tr>
+              <tr><td>Other</td><td>$100</td><td>$20</td><td>$80</td><td>20.0%</td><td>OK</td></tr>
+              <tr class="is-match"><th>Total</th><td>$2,560</td><td>$2,404</td><td>$156</td><td>93.9%</td><td>Near</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 7. 4_Budget_Alert example — 2 over (Food, Coffee &amp; snacks), 5 near, 3 OK · the total at 93.9 % keeps the total row amber</p>
+        <p>
+          When the total is inside budget (93.9 %) but two categories are already over, reading only the total line makes
+          the month look fine. That is why the total row gets amber only, while <strong>per-category red</strong> and the
+          <strong>category summary</strong> carry the warning. If total spending does pass the total budget, the result line
+          switches to “Over budget by $…” and the total row still satisfies the 90 % test. To paint the total row red as
+          well, add one more rule on <code>A16:F16</code> with <code>=$C$16&gt;$B$16</code> at priority 1.
+        </p>
+
+        <h2 id="workbook"><span class="num">5</span>What is in the workbook, and how it was checked</h2>
+        <p>
+          One file holds every rule in this guide. <strong>Blue cells are inputs</strong>, grey cells are formulas, and
+          every sheet already carries its rules, so change a value and watch the colour follow. No macros; opens in Excel
+          2007 and later.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Sheet</th><th>Contents</th><th>Rules</th><th>Try changing</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1_How_to_use</code></td><td>The 10-rule answer key · the four steps · the <code>$</code> cheat sheet · FAQ</td><td>—</td><td>Just read it</td></tr>
+              <tr><td><code>2_Row_Highlight</code></td><td>12 tasks (A6:G17) with status and priority drop-downs</td><td>4</td><td>D6 from Done to Delayed</td></tr>
+              <tr><td><code>3_Duplicates</code></td><td>12 application codes plus 2 blank rows (A6:F19)</td><td>2</td><td>B6 from A-1031 to A-1042</td></tr>
+              <tr class="is-match"><td><code>4_Budget_Alert</code></td><td>10 living-cost categories plus total, result line and summary (A6:F15)</td><td>4</td><td>C11 (Hobbies &amp; culture) from 90 to 156</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">Table 8. The four sheets — 10 conditional-formatting rules (9 formulas + 1 data bar) and 37 formulas in total</p>
+        <ul class="dl-list">
+            <li><strong>Set B6 to A-1042</strong> — row 6 turns amber and B7 turns red: the first A-1042 has moved from row 7 to row 6, so row 7 is no longer the second copy. The best way to see the COUNTIF range end travel with the row.</li>
+            <li><strong>Set C11 to 156</strong> — Hobbies &amp; culture jumps to 130 % and turns from amber to red; the summary becomes “3 over · 5 near · 2 OK”. Overall usage is $2,470 / $2,560 = 96.5 %, so the total row stays amber.</li>
+            <li><strong>Select F6</strong> — the formula bar shows <code>IF(B6=0,"",IF(C6&gt;B6,"Over",…))</code>, and the rules panel below shows the four rules' priority, formula and range.</li>
+        </ul>
+        <p>
+          Verification ran three ways. ① Every rule was read back from the workbook (range, priority, formula, fill, font,
+          bold, data bar scale) and compared with an expected spec. ② A small evaluator that parses the rule text evaluated
+          <strong>every cell</strong> of every applied range, so we know exactly which cell each rule colours. ③ The 37
+          formulas on sheet 4 were recalculated and compared with a plain-Python model over the original and four edited
+          scenarios (over budget, zero budget, exact 90 %/100 % edges, a status change, a duplicate change). The English
+          edition came out at <strong>948 checks · 0 failures</strong>, and the scan for personal information (emails, phone
+          numbers, national IDs, URLs) found nothing.
+        </p>
+        <p>
+          Figures 1 and 2 are sheet captures drawn from the workbook's real values, rules and colours; row colours were
+          computed with the same evaluation Excel applies (relative references shifted from the top-left cell of the
+          range, higher priority painting over lower).
+        </p>
+
+        <h2 id="manage"><span class="num">6</span>Managing rules, clearing them, and field tips</h2>
+        <h3>Order, range and “stop” in one window</h3>
+        <p>
+          <strong>Home &gt; Conditional Formatting &gt; Manage Rules</strong> lists the current sheet's rules (or the
+          selection's) in priority order. Move them with the arrows, edit “Applies to” directly, and double-click a rule to
+          change its formula or format. “Stop If True” keeps the rules below from being evaluated once the rule matches.
+          Past ten rules, merge the ones of the same kind or tidy their ranges — the sheet stays understandable that way.
+        </p>
+        <h3>Clearing rules is not “Clear Formats”</h3>
+        <p>
+          To remove only the conditional formats, use <strong>Home &gt; Conditional Formatting &gt; Clear Rules</strong> →
+          “Clear Rules from Selected Cells” or “Clear Rules from Entire Sheet” (tables also offer “Clear Rules from This
+          Table”). Home &gt; Editing &gt; Clear &gt; “Clear Formats” also removes manual fills, borders and number formats,
+          so keep it for a full reset.
+        </p>
+        <h3>Four habits worth keeping</h3>
+        <ul>
+          <li><strong>Size the range to the table.</strong> <code>A6:G17</code> as here. Ranges like <code>$A:$G</code> check every empty row below and slow the file down; a little slack (<code>A6:G100</code>) is fine — a guard such as <code>$B6&lt;&gt;""</code> filters the blanks.</li>
+          <li><strong>Reopen Manage Rules after inserting rows or copying formats.</strong> Inserting a row inside the table grows the range; pasting cells elsewhere shifts the rule's relative references instead. To copy the look, use Paste Special &gt; Formats, and for another sheet add the range to “Applies to” or build the rule again.</li>
+          <li><strong>One rule, several ranges.</strong> Ctrl-click several ranges before creating the rule, or type them into “Applies to” separated by commas (<code>A6:G17,B6:B19</code>).</li>
+          <li><strong>Moving to Google Sheets.</strong> Format &gt; Conditional formatting &gt; Add another rule, pick the range and put the same formula in “Custom formula is”. COUNTIF, AND and IF behave the same; rules run top to bottom and “Stop if true” replaces “Stop If True”. For data bars use the “Bar” tab and fix minimum 0 / maximum 1. Uploading the whole file can shift column widths, drop-downs and colours, so check the rules window once after the import.</li>
+        </ul>
+
+        <h2 id="mistakes"><span class="num">7</span>Six mistakes that keep coming back</h2>
+        <h3>① The range and the formula start on different rows</h3>
+        <p>
+          Range <code>A6:G17</code> with the formula written as <code>=$D2="Done"</code> means row 6 reads D2 and row 7
+          reads D3 — every colour slips one row. If the range starts at row 6, the formula's row number must be 6.
+        </p>
+        <h3>② The row was locked with <code>$</code> as well</h3>
+        <p>
+          <code>=$D$6="Done"</code> makes every row read D6 alone. If the first row is “Done”, all twelve rows turn green;
+          if it is “In progress”, no other status ever changes anything. Whole-row colour locks the column only:
+          <code>=$D6</code>.
+        </p>
+        <h3>③ The quotes came from a word processor</h3>
+        <p>
+          Text inside a rule needs plain double quotes. Paste “Done” with curly quotes and Excel either refuses the rule or
+          treats it as a different string. Reopen the rule in Manage Rules and check the quote marks first.
+        </p>
+        <h3>④ The drop-down value and the rule text differ by one character</h3>
+        <p>
+          A list offering “In progress” while the rule compares “In progress ” (trailing space) never fires. Match spacing
+          exactly; Excel ignores case for English text but it does not ignore spaces.
+        </p>
+        <h3>⑤ The blank guard is missing</h3>
+        <p>
+          Without <code>AND($B6&lt;&gt;"", …)</code>, a bare <code>COUNTIF($B$6:$B$19,$B6)&gt;1</code> counts the empty cells
+          too and paints the blank rows at the bottom amber — rows 18–19 in this workbook exist to show that. The
+          <code>$B6&gt;0</code> in the budget rules plays the same part.
+        </p>
+        <h3>⑥ Overlapping rules were left in the wrong order</h3>
+        <p>
+          If “red from the second copy” sits below “amber whole row”, the amber paints over it and no red is visible. Raise
+          its priority in Manage Rules, or make the conditions mutually exclusive so order stops mattering.
+        </p>
+
+        <h2 id="related"><span class="num">8</span>Keep reading: guide #5, guides #1–2 and the budget template</h2>
+        <p>
+          Conditional formatting <em>checks a table you already have</em>. Building the table is what the earlier SheetLab
+          guides cover — XLOOKUP to fetch values that match several conditions, SUMIFS for monthly totals, and the
+          drop-down guide that pairs with this one.
+        </p>
+        <div class="callout">
+          <span class="badge">Guide #5</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/dropdown-list-dependent-validation.html">Drop-down Lists &amp; Dependent Drop-downs in Excel (Data Validation, XLOOKUP, INDIRECT)</a></strong> — build the status drop-down this guide relies on, fill codes from the picked value, and make a category → subcategory dependent drop-down with INDIRECT and defined names.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Guide #1</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/xlookup-multi-criteria.html">XLOOKUP for Multiple Criteria &amp; Left Lookups: The Complete Guide</a></strong> — return a value to the left of your search column, match on several conditions at once, and get the INDEX/MATCH equivalents plus the sample order workbook.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Guide #2</span>
+          <div>
+            <p><strong><a href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">SUMIFS &amp; COUNTIFS: Build a Monthly Budget Tracker That Totals Itself</a></strong> — a month × category summary, counts, share % and date-range criteria, with a 20-expense workbook.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">Template</span>
+          <div>
+            <p><strong>Want to use this budget alert on a real household budget?</strong> The SheetLab <strong>2027 household budget</strong> template (Excel and Google Sheets, automatic totals) ships with usage-rate colour warnings and monthly summaries. Search <strong>“시트랩웍스”</strong> on Kmong to find it.</p>
+          </div>
+        </div>
+
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Which Excel versions support formula-based conditional formatting?</summary>
+            <div class="faq-body">Excel 2007 and later, Microsoft 365, Google Sheets and LibreOffice Calc all run the rules in this guide (comparisons, AND, OR, COUNTIF) unchanged, and all four have data bars and rule priority.</div>
+          </details>
+          <details>
+            <summary>Only one cell gets coloured instead of the whole row — what do I check?</summary>
+            <div class="faq-body">Three things: ① the range must span the columns of the row (<code>A6:G17</code>, not <code>D6:D17</code>) ② the formula must lock the status column with <code>$</code> (<code>$D6</code>, not <code>D6</code>) ③ the first row of the range (6) must equal the row number in the formula (6).</div>
+          </details>
+          <details>
+            <summary>Can I use the same rules in Google Sheets?</summary>
+            <div class="faq-body">Yes. Format &gt; Conditional formatting &gt; Add another rule, set the range to <code>A6:G17</code> and put <code>=$D6="Done"</code> in “Custom formula is”. COUNTIF and AND behave the same; rules are evaluated top to bottom and “Stop if true” sets priority.</div>
+          </details>
+          <details>
+            <summary>How do I remove all conditional-formatting rules at once?</summary>
+            <div class="faq-body">Home &gt; Conditional Formatting &gt; Clear Rules &gt; “Clear Rules from Selected Cells” or “Clear Rules from Entire Sheet”. That is different from Clear Formats, which also removes manual fills, borders and number formats.</div>
+          </details>
+          <details>
+            <summary>How do I flag only the second and later copies of a duplicate?</summary>
+            <div class="faq-body">Make the end of the COUNTIF range relative so it grows with the row: <code>=AND($B6&lt;&gt;"",COUNTIF($B$6:$B6,$B6)&gt;1)</code>. The first copy counts 1 and is skipped; from the second copy on the condition is true. Put this rule above (priority 1) the whole-row rule so its colour wins.</div>
+          </details>
+          <details>
+            <summary>I want the alert even when the budget is 0.</summary>
+            <div class="faq-body">Drop <code>$B6&gt;0</code> from the red rule <code>=AND($B6&gt;0,$C6&gt;$B6)</code> and the row goes red whenever spending is above a zero budget. Keep a guard against blank rows (<code>=AND($C6&lt;&gt;"",$C6&gt;$B6)</code>) and align the status formula: <code>=IF(B6=0,IF(C6&gt;0,"Over",""), …)</code>.</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>Try it on the workbook</h2>
+          <p>Change a status from Done to Delayed, or B6 from A-1031 to A-1042, and watch the rules answer immediately.</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/conditional-formatting-practice-en.xlsx" download>⬇ Get the free workbook</a>
+      </div>
+
+      <nav class="article-nav" aria-label="Read in another language">
+        <span>Read in another language:</span>
+        <span>
+          <a href="/sheetlab/ko/posts/conditional-formatting-row-highlight-budget.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html" hreflang="ja" lang="ja">日本語</a> ·
+          <a href="/sheetlab/en/">All English guides</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/en/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>Practical Excel &amp; Google Sheets guides with free, ready-to-use templates.</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/ja/">日本語</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub repository</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

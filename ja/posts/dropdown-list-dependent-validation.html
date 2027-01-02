@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel ドロップダウン リスト + 連動の実践 3 パターン — データの入力規則・連動ドロップダウン・入力フォーム | SheetLab</title>
+  <meta name="description" content="ドロップダウン リスト（データの入力規則）で選んだ値からコード・勘定科目・消費税率を XLOOKUP で自動入力し、INDIRECT + 名前の定義で大分類→小分類の連動ドロップダウンを作り、重複・空白・不正な数値を防ぐ入力フォームまで。無料練習用ワークブック（.xlsx・シート 5 枚・入力規則 11 個・名前の定義 12 個）つき。">
+  <link rel="canonical" href="https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="ja" href="https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html">
+  <link rel="alternate" hreflang="x-default" href="https://j-mu.github.io/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SheetLab">
+  <meta property="og:title" content="Excel ドロップダウン リスト + 連動の実践 3 パターン — データの入力規則・連動ドロップダウン・入力フォーム">
+  <meta property="og:description" content="ドロップダウンで選ぶと XLOOKUP がコードを入力、INDIRECT で大分類→小分類の連動リスト、重複と空白を防ぐ入力フォーム。無料練習用ワークブックつき。">
+  <meta property="og:url" content="https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-ja.png">
+  <meta property="og:image:width" content="3000">
+  <meta property="og:image:height" content="2316">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2027-01-02">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Excel ドロップダウン リスト + 連動の実践 3 パターン — データの入力規則・連動ドロップダウン・入力フォーム">
+  <meta name="twitter:description" content="ドロップダウン + XLOOKUP のコード入力、INDIRECT の連動リスト、重複・空白を防ぐ入力フォーム。無料練習用ワークブックつき。">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-ja.png">
+
+  <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Excel ドロップダウン リスト + 連動の実践 3 パターン — データの入力規則・連動ドロップダウン・入力フォーム",
+    "description": "データの入力規則でドロップダウンを作り、XLOOKUP でコード・勘定科目・消費税率を自動入力し、INDIRECT + 名前の定義で大分類→小分類の連動ドロップダウンと実務の入力フォームを作る方法、無料練習用ワークブックの案内。",
+    "image": "https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-ja.png",
+    "datePublished": "2027-01-02",
+    "dateModified": "2027-01-02",
+    "inLanguage": "ja",
+    "author": {"@type": "Person", "name": "J-MU", "url": "https://github.com/J-MU"},
+    "publisher": {"@type": "Organization", "name": "SheetLab", "url": "https://j-mu.github.io/sheetlab/"},
+    "mainEntityOfPage": {"@type": "WebPage", "@id": "https://j-mu.github.io/sheetlab/ja/posts/dropdown-list-dependent-validation.html"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Excel のドロップダウン リストはどう作りますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "ドロップダウンを設定するセル範囲（例: C6:C17）を選び、データ > データの入力規則 > 設定 で入力値の種類を「リスト」に変え、元の値に =支出項目 のような名前の定義、='5_基準データ'!$A$7:$A$14 のような範囲、または \"完了,進行中,遅延,保留\" のようにカンマでつないだ値を入れます。「ドロップダウン リストから選択」にチェックが入っている必要があります。"}
+      },
+      {
+        "@type": "Question",
+        "name": "連動ドロップダウンでなぜ =INDIRECT($C6) を使うのですか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "INDIRECT は文字を参照に変える関数です。C6 に「事務用品」とあれば、=INDIRECT($C6) は「事務用品」という名前の定義が指す小分類のリストを返します。だから大分類を変えると小分類のリストもその大分類のものに変わります。このとき大分類の文字と名前の定義が 1 文字まで同じである必要があります。"}
+      },
+      {
+        "@type": "Question",
+        "name": "リストにない値も入力できるようにするには？",
+        "acceptedAnswer": {"@type": "Answer", "text": "データの入力規則の「エラー メッセージ」タブでスタイルを「警告」または「情報」に変えると、リスト外の値も入力できます。逆にリスト外を完全に拒否するにはスタイル「停止」とエラー メッセージを使います。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Google スプレッドシートでも連動ドロップダウンはできますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "はい。データ > 名前付き範囲 で大分類ごとの名前付き範囲（事務用品など）を作り、小分類のセルは データ > データの入力規則 で条件を「数式」にして =INDIRECT($C6) を入れれば同じ動きになります。xlsx をまとめてアップロードすると一部の設定が変わるので、名前付き範囲と入力規則を一度確認してください。"}
+      },
+      {
+        "@type": "Question",
+        "name": "データの入力規則を設定したのに、貼り付けた値はなぜ通りますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "データの入力規則はセルに直接入力したときだけ働き、他の場所からコピーして貼り付けた値やマクロで入った値には適用されません。そのため、4_入力フォーム のようにチェック列（I 列）へ COUNTIF・IF の数式を置き、条件付き書式で色を付けて拾うのが安全です。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Excel 2019 以前で XLOOKUP が #NAME? になります。",
+        "acceptedAnswer": {"@type": "Answer", "text": "XLOOKUP は Excel 365 と 2021 からです。D〜G 列の数式を =IF($C6=\"\",\"\",VLOOKUP($C6,支出表,2,FALSE)) のような VLOOKUP 互換数式に変えれば Excel 2007 以降でも動きます。3 番目の引数（2〜5）でコード・勘定科目・消費税率・証憑を選びます。"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/sheetlab/ja/" aria-label="SheetLab 日本語ホーム">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-name">SheetLab</span>
+        <span class="brand-tag">JA</span>
+      </a>
+      <nav class="lang-switch" aria-label="言語の切り替え">
+        <a href="/sheetlab/ko/posts/dropdown-list-dependent-validation.html" hreflang="ko" lang="ko">한국어</a>
+        <a href="/sheetlab/en/posts/dropdown-list-dependent-validation.html" hreflang="en" lang="en">English</a>
+        <a href="/sheetlab/ja/posts/dropdown-list-dependent-validation.html" hreflang="ja" lang="ja" aria-current="page">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="container container--narrow">
+      <nav class="breadcrumb" aria-label="パンくずリスト">
+        <ol>
+          <li><a href="/sheetlab/">SheetLab</a></li>
+          <li><a href="/sheetlab/ja/">日本語</a></li>
+          <li aria-current="page">ドロップダウン リスト + 連動の実践 3 パターン</li>
+        </ol>
+      </nav>
+
+      <header class="article-header">
+        <span class="eyebrow">Excel · データの入力規則 · ドロップダウン · 2027-01-02</span>
+        <h1>Excel ドロップダウン リスト + 連動の実践 3 パターン — データの入力規則・連動ドロップダウン・入力フォーム</h1>
+        <p class="lede">
+          同じ項目を手で書いていると、<strong>「交通費」と「交通費 」、「情報機器」と「情報 機器」</strong>のように 1 文字だけ違う値が生まれます。
+          ドロップダウン リストはこの入力ミスを根本から断ち、<strong>選んだ値の連動</strong>はコード・勘定科目・小分類を自動で埋めます。
+          データの入力規則のリストから始めて、<code>XLOOKUP</code> のコード連動、<code>INDIRECT</code> の連動ドロップダウン、
+          重複・空白を防ぐ入力フォームまで — <strong>無料練習用ワークブック（.xlsx・シート 5 枚・入力規則 11 個・名前の定義 12 個）</strong>でそのまま試せます。
+        </p>
+        <div class="article-meta">
+          <span class="author"><span class="avatar" aria-hidden="true">JU</span> J-MU</span>
+          <span><time datetime="2027-01-02">2027年1月2日</time></span>
+          <span>約 14 分</span>
+          <span>Excel 2007+ · Excel 365 · Google スプレッドシート</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          Excel の<strong>ドロップダウン リスト</strong>は「データ &gt; データの入力規則 &gt; リスト」で作る入力の制限装置です。
+          セルを選ぶと右側に矢印が出て、リストにある値だけを選べます。ここに 2 つを足すと実務の道具になります。
+          1 つめ、<strong>選んだ値でほかの列を自動で埋める</strong>（<code>XLOOKUP</code>）。2 つめ、<strong>大分類を選ぶと小分類のリストが変わる連動ドロップダウン</strong>
+          （<code>INDIRECT</code> + 名前の定義）です。
+        </p>
+        <p>
+          この記事は 3 つのパターンを扱います。① 基本のドロップダウン + コード・勘定科目・消費税率の自動連動、② 大分類 → 小分類の<strong>連動ドロップダウン</strong>と不一致のチェック、
+          ③ 重複した番号・日付の範囲・文字数・整数・金額まで防ぐ<strong>実務の入力フォーム</strong>です。
+          最後にエラー メッセージ・入力メッセージの整え方と、Google スプレッドシートとの違いもまとめました。
+        </p>
+        <p>
+          練習用ワークブックはシート 5 枚、<strong>データの入力規則 11 個</strong>、<strong>名前の定義 12 個</strong>、数式 119 個、条件付き書式 4 個で構成しています。
+          ルールの各項目・名前の定義・数式 119 個（シナリオ 13 個）・入力規則の可否判定・条件付き書式・個人情報を独立に照合して
+          <strong>2,528 件の検証をすべて通過</strong>しました。名前・金額・日付はすべて架空の例です。
+        </p>
+
+        <div class="callout">
+          <span class="badge">まとめ</span>
+          <div>
+            <p><strong>① 基本のドロップダウン + コード連動</strong> — <code>C6:C17</code> のリスト <code>=支出項目</code>。選ぶと <code>=IF($C6="","",XLOOKUP($C6,支出項目,支出コード,"",0))</code> がコード・勘定科目・証憑・消費税率を埋めます。例 10 件の合計 <strong>556,850 円</strong>（税抜 539,000 + 消費税 17,850）。</p>
+            <p><strong>② 連動ドロップダウン</strong> — 大分類 4 つ（事務用品・情報機器・福利厚生・施設管理）を<strong>名前の定義</strong>にし、小分類のセルに <code>=INDIRECT($C6)</code>。チェック列は <code>COUNTIF(INDIRECT($C6),$D6)=0</code> なら「大分類と不一致」。</p>
+            <p><strong>③ 実務の入力フォーム</strong> — ルール 8 個で重複した番号（<code>COUNTIF($A$6:$A$17,A6)=1</code>）・日付・連動リスト・品目 2 文字・数量 1〜99 の整数・金額 &gt; 0・ステータスを防ぎ、チェック列が「申請 10 件 · チェック正常 10 件 · 要確認 0 件」を示します。</p>
+            <p><strong>検証結果</strong> — 入力規則の対象 110 セルすべて通過 · 不正な入力 38 種類すべて拒否 · 数式 119 個 × シナリオ 13 個 · <strong>2,528 件の検証 / 失敗 0 件</strong>。</p>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div class="file-ico" aria-hidden="true">XLSX</div>
+          <div class="dl-text">
+            <span class="dl-title">dropdown-dependent-practice-ja.xlsx</span>
+            <div class="dl-meta">Excel ワークブック · 27 KB · シート 5 枚 · データの入力規則 11 個 · 名前の定義 12 個 · 数式 119 個 · マクロなし</div>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="/sheetlab/assets/downloads/dropdown-dependent-practice-ja.xlsx" download>
+              <span aria-hidden="true">⬇</span> 無料練習用ワークブックをダウンロード
+            </a>
+          </div>
+        </div>
+
+        <h2 id="basics"><span class="num">1</span>データの入力規則でドロップダウンを作る — 4 ステップと元の値 3 種類</h2>
+        <p>
+          ドロップダウンはリボンの <strong>データ &gt; データの入力規則</strong> で作ります。設定タブの「入力値の種類」を<strong>リスト</strong>に変えると
+          「元の値」の欄が出るので、そこにリストにする値を入れます。このとき「ドロップダウン リストから選択」にチェックが入っていないと矢印が出ません。
+        </p>
+        <ol class="steps">
+          <li><strong>元の値を用意します</strong> — リストにする値だけを 1 列に並べます（例: <code>5_基準データ</code> の <code>A7:A14</code>）。途中に空白があると、その下の値がリストから切れます。</li>
+          <li><strong>ドロップダウンを設定する範囲を選びます</strong> — <code>C6:C17</code> のように予備の空白行まで広めに取ります。範囲の先頭セルが基準になります。</li>
+          <li><strong>データ &gt; データの入力規則 &gt; 設定</strong> — 入力値の種類: <strong>リスト</strong>、元の値に <code>=支出項目</code>（名前の定義）または <code>='5_基準データ'!$A$7:$A$14</code>、「ドロップダウン リストから選択」にチェック。</li>
+          <li><strong>「エラー メッセージ」タブでエラーを決めます</strong> — スタイル<strong>停止</strong>、タイトル「リストから選んでください」、メッセージ「項目はリストにある値のみ入力できます。」。「入力メッセージ」タブにはセルを選んだときに出るヒントを入れます。</li>
+        </ol>
+        <p>
+          「元の値」に何を入れるかで、リストの管理のしかたが変わります。3 つを比べると次のとおりです。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>元の値の種類</th><th>書き方</th><th>よいところ</th><th>困るところ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>カンマでつないだ値</td><td><code>"完了,進行中,遅延,保留"</code></td><td>すぐ作れる・別シート参照が不要</td><td>直すときは数式の中を編集・数が多いと見づらい</td></tr>
+              <tr><td>セル範囲の直接指定</td><td><code>'5_基準データ'!$A$7:$A$14</code></td><td>シートにリストを書いて管理できる</td><td>リストが増えたら範囲の終わりを直す・範囲を間違えると参照がずれる</td></tr>
+              <tr class="is-match"><td><strong>名前の定義</strong>（この記事の基本）</td><td><code>支出項目</code> → <code>'5_基準データ'!$A$7:$A$14</code></td><td>数式が短く読みやすい・数式 &gt; 名前の管理 の 1 か所で範囲を直せる</td><td>名前が 1 つ増える・名前と文字がずれると動かない</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 1. ドロップダウンの元の値 3 種類 — 練習用ワークブックはすべて<strong>名前の定義</strong>にして、数式が <code>=支出項目</code> のように短くなります</p>
+        <p>
+          リストの範囲を<strong>名前の定義</strong>にしておくと、数式が <code>=支出項目</code> のように短くなり、ほかの数式と並べて読むときに格段に分かりやすくなります。
+          名前の定義は<strong>数式 &gt; 名前の定義</strong> で範囲を選び、名前を入力して作ります。あとで扱う<strong>連動ドロップダウン</strong>はこの名前の定義を
+          <code>INDIRECT</code> で探すので、名前の定義は「便利機能」ではなく機能の材料になります。
+        </p>
+
+        <h2 id="basic"><span class="num">2</span>① 基本のドロップダウン + コード自動入力 — XLOOKUP と VLOOKUP 互換数式</h2>
+        <p>
+          最初の例は<strong>支出決裁台帳</strong>です。C 列「項目」をドロップダウンから選ぶと、D〜G 列の<strong>コード・勘定科目・証憑・消費税率</strong>が自動で入り、
+          H 列に税抜金額を入れるだけで消費税と合計が計算されます。人が入力するのは C 列と H 列の 2 か所だけで、残りはすべて数式です。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-basic-lookup-ja.png"
+               alt="2_基本ドロップダウン シート: C6 で項目「食費」を選ぶと D6 コード E-1001、E6 勘定科目 福利厚生費、F6 証憑 カード伝票、G6 消費税率 10% が自動で入り、H6 税抜金額 12,000 円 から消費税 1,200 円、合計 13,200 円 が計算されている。D6 が選択されて数式バーに =IF($C6=&quot;&quot;,&quot;&quot;,XLOOKUP($C6,支出項目,支出コード,&quot;&quot;,0)) が見える。10 件の合計は税抜 539,000 円、消費税 17,850 円、合計 556,850 円。下のパネルにデータの入力規則 1 個(C6:C17 リスト =支出項目)と名前の定義 6 個(支出項目・支出コード・支出勘定・支出証憑・消費税率・支出表)が見える。"
+               width="3000" height="2256" loading="lazy">
+          <figcaption>図 1. 2_基本ドロップダウン — D6 が選択され、数式バーに XLOOKUP の数式が出ています。入力するのは青いセル（C 列の項目と H 列の税抜金額）だけで、ほかは数式が埋めます。</figcaption>
+        </figure>
+
+        <h3>ステップ 1 — ドロップダウンは項目の列に 1 つだけ</h3>
+        <p>
+          <code>C6:C17</code> にデータの入力規則を<strong>1 つ</strong>だけ設定しています。入力値の種類: リスト、元の値: <code>=支出項目</code>
+          （名前の定義 <code>'5_基準データ'!$A$7:$A$14</code>）、エラー タイトル「リストから選んでください」。
+          16〜17 行目は空の予備行ですが、ドロップダウンと数式がすでに入っているので、C16 で項目を選び H16 に金額を入れればすぐ計算されます。
+        </p>
+
+        <h3>ステップ 2 — 選んだ項目でコード・勘定科目・証憑・消費税率を埋める</h3>
+        <p>
+          D〜G 列は <code>XLOOKUP</code> で「支出項目」リストの中から C 列の値を探し、同じ行の別の列の値を返します。
+          探す値が空のときはエラーではなく空欄を出すように <code>IF($C6="","",…)</code> で包んでいます。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>2_基本ドロップダウン!D6 · E6 · F6 · G6 · I6 · J6</span></div>
+          <pre><code><span class="tok-cmt">D6 コード</span>      <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出項目</span>,<span class="tok-ref">支出コード</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">E6 勘定科目</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出項目</span>,<span class="tok-ref">支出勘定</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">F6 証憑</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出項目</span>,<span class="tok-ref">支出証憑</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">G6 消費税率</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">XLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出項目</span>,<span class="tok-ref">消費税率</span>,<span class="tok-str">""</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">I6 消費税</span>      <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-fn">ROUND</span>(<span class="tok-ref">$H6</span><span class="tok-op">*</span><span class="tok-ref">$G6</span>,<span class="tok-num">0</span>))
+<span class="tok-cmt">J6 合計</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-ref">$H6</span><span class="tok-op">+</span><span class="tok-ref">$I6</span>)</code></pre>
+        </div>
+        <p>
+          <code>XLOOKUP(検索値, 検索範囲, 戻り範囲, 見つからない場合, 一致モード)</code> の最後の <code>0</code> は「完全に一致する値」を意味します。
+          戻り範囲を <code>支出コード</code>（B 列）、<code>支出勘定</code>（C 列）のように<strong>名前の定義で別々に</strong>してあるので、列の順序が変わっても数式は壊れません。
+          消費税率が 0% の項目（交通費・書籍・研修・医療・健康など）は <code>G6</code> が 0 になり、消費税 0 円・合計 = 税抜金額になります。
+        </p>
+
+        <h3>Excel 2019 以前・Google スプレッドシート互換 — VLOOKUP / INDEX・MATCH</h3>
+        <p>
+          <code>XLOOKUP</code> は Excel 365 と 2021 から追加された関数なので、Excel 2016・2019 では <code>#NAME?</code> になります。
+          そのときは下の互換数式で D〜G 列を差し替えてください。<code>支出表</code> は <code>'5_基準データ'!$A$7:$F$14</code> 全体を指す名前の定義です。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>Excel 2007+ 互換数式 — D6 · G6</span></div>
+          <pre><code><span class="tok-cmt">VLOOKUP (表の先頭列で探し、n 列目を返す・最後の FALSE = 完全一致)</span>
+<span class="tok-cmt">D6 コード</span>      <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出表</span>,<span class="tok-num">2</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">E6 勘定科目</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出表</span>,<span class="tok-num">3</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">G6 消費税率</span>    <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出表</span>,<span class="tok-num">4</span>,<span class="tok-fn">FALSE</span>))
+<span class="tok-cmt">F6 証憑</span>        <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">VLOOKUP</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出表</span>,<span class="tok-num">5</span>,<span class="tok-fn">FALSE</span>))
+
+<span class="tok-cmt">INDEX + MATCH (返す列が左側でも可・すべてのバージョン)</span>
+<span class="tok-cmt">D6 コード</span>      <span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,<span class="tok-fn">INDEX</span>(<span class="tok-ref">支出コード</span>,<span class="tok-fn">MATCH</span>(<span class="tok-ref">$C6</span>,<span class="tok-ref">支出項目</span>,<span class="tok-num">0</span>)))</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>関数</th><th>探す範囲の位置</th><th>使えるバージョン</th><th>ひとことメモ</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td><code>XLOOKUP</code>（ブックの基本）</td><td>どの列でも可</td><td>Excel 365 · 2021 · Google スプレッドシート · LibreOffice 24+</td><td>検索範囲と戻り範囲を別々に書く・なければ <code>""</code></td></tr>
+              <tr><td><code>VLOOKUP</code></td><td>表の<strong>先頭列</strong>だけ</td><td>Excel 2007 以降 · Google スプレッドシート · LibreOffice</td><td>3 番目の引数は列番号（1〜6）· <code>FALSE</code> が必須</td></tr>
+              <tr><td><code>INDEX</code>+<code>MATCH</code></td><td>どの列でも可</td><td>すべてのバージョン</td><td>左側の列の参照も可能・数式が少し長くなる</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 2. XLOOKUP・VLOOKUP・INDEX+MATCH の比較 — 練習用ワークブックは XLOOKUP で作り、互換数式は <code>1_使い方</code> シートに書いてあります</p>
+
+        <h3>例 10 件の計算結果</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>No.</th><th>項目（ドロップダウン）</th><th>コード</th><th>勘定科目</th><th>証憑</th><th>消費税率</th><th>税抜金額</th><th>消費税</th><th>合計</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>食費</td><td>E-1001</td><td>福利厚生費</td><td>カード伝票</td><td>10%</td><td>12,000円</td><td>1,200円</td><td>13,200円</td></tr>
+              <tr><td>2</td><td>交通費</td><td>E-1002</td><td>旅費交通費</td><td>カード伝票</td><td>0%</td><td>55,000円</td><td>0円</td><td>55,000円</td></tr>
+              <tr><td>3</td><td>通信費</td><td>E-1003</td><td>通信費</td><td>請求書</td><td>10%</td><td>39,000円</td><td>3,900円</td><td>42,900円</td></tr>
+              <tr><td>4</td><td>書籍・研修</td><td>E-1005</td><td>教育訓練費</td><td>領収書</td><td>0%</td><td>28,000円</td><td>0円</td><td>28,000円</td></tr>
+              <tr><td>5</td><td>食費</td><td>E-1001</td><td>福利厚生費</td><td>カード伝票</td><td>10%</td><td>18,500円</td><td>1,850円</td><td>20,350円</td></tr>
+              <tr><td>6</td><td>医療・健康</td><td>E-1006</td><td>福利厚生費</td><td>領収書</td><td>0%</td><td>15,000円</td><td>0円</td><td>15,000円</td></tr>
+              <tr><td>7</td><td>慶弔</td><td>E-1007</td><td>接待交際費</td><td>請求書</td><td>10%</td><td>100,000円</td><td>10,000円</td><td>110,000円</td></tr>
+              <tr><td>8</td><td>交通費</td><td>E-1002</td><td>旅費交通費</td><td>カード伝票</td><td>0%</td><td>12,500円</td><td>0円</td><td>12,500円</td></tr>
+              <tr><td>9</td><td>住居・管理費</td><td>E-1004</td><td>支払家賃</td><td>振込</td><td>0%</td><td>250,000円</td><td>0円</td><td>250,000円</td></tr>
+              <tr><td>10</td><td>その他</td><td>E-1008</td><td>雑費</td><td>簡易領収書</td><td>10%</td><td>9,000円</td><td>900円</td><td>9,900円</td></tr>
+              <tr class="is-match"><th>合計</th><td>10 件</td><td>—</td><td>—</td><td>—</td><td>—</td><td>539,000円</td><td>17,850円</td><td>556,850円</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 3. 2_基本ドロップダウン の例 — C6 を「食費」から「交通費」に変えると、コード E-1002・消費税率 0%・合計 55,000 円 にすぐ変わります</p>
+
+        <h2 id="dependent"><span class="num">3</span>② 連動ドロップダウン — INDIRECT + 名前の定義で大分類 → 小分類</h2>
+        <p>
+          「大分類を選ぶと、小分類のリストはその大分類のものだけ出てほしい」——これが代表的な<strong>連動ドロップダウン</strong>です。
+          Excel には専用のメニューがなく、<strong>大分類の名前をそのまま名前の定義にして <code>INDIRECT</code> で探す</strong>方法が標準です。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-dependent-ja.png"
+               alt="3_連動ドロップダウン シート: C 列の大分類(事務用品・情報機器・福利厚生・施設管理)と D 列の小分類が行ごとに組み合わさり、I 列のチェック列は条件付き書式で緑の「一致」が 10 行すべてに表示されている。I6 が選択されて数式バーに =IF(OR($C6=&quot;&quot;,$D6=&quot;&quot;),&quot;&quot;,IFERROR(IF(COUNTIF(INDIRECT($C6),$D6)=0,&quot;大分類と不一致&quot;,&quot;一致&quot;),&quot;大分類を確認&quot;)) が見える。下のパネルにデータの入力規則 2 個(C6:C17 リスト =大分類一覧、D6:D17 リスト =INDIRECT($C6))と名前の定義 5 個(大分類一覧・事務用品・情報機器・福利厚生・施設管理)の範囲が見える。"
+               width="3000" height="2316" loading="lazy">
+          <figcaption>図 2. 3_連動ドロップダウン — C 列の大分類ドロップダウン（<code>=大分類一覧</code>）と D 列の小分類ドロップダウン（<code>=INDIRECT($C6)</code>）。I 列が大分類と小分類の組み合わせを確認します。</figcaption>
+        </figure>
+
+        <h3>リストを「列」に並べ、見出しを名前の定義にする</h3>
+        <p>
+          練習用ワークブック <code>5_基準データ</code> の表 C を見てください。26 行目の B〜E 列に大分類 4 つ（事務用品・情報機器・福利厚生・施設管理）が見出しとして並び、
+          その下の 27〜30 行目に各列 4 つの小分類が入っています。こうして<strong>大分類ごとに列を並べる</strong>と、
+          「見出しの文字 = 名前の定義の名前」というルールをそのまま使えます。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>名前の定義</th><th>参照範囲</th><th>リストの中身</th><th>使う場所</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>大分類一覧</code></td><td><code>'5_基準データ'!$B$26:$E$26</code></td><td>事務用品 · 情報機器 · 福利厚生 · 施設管理</td><td>C 列の大分類ドロップダウン</td></tr>
+              <tr class="is-match"><td><code>事務用品</code></td><td><code>'5_基準データ'!$B$27:$B$30</code></td><td>筆記具 · 用紙・封筒 · デスク用品 · ファイル・バインダー</td><td rowspan="4">D 列の小分類ドロップダウン <code>=INDIRECT($C6)</code> が探すリスト</td></tr>
+              <tr class="is-match"><td><code>情報機器</code></td><td><code>'5_基準データ'!$C$27:$C$30</code></td><td>モニター・周辺機器 · ケーブル・アダプター · ストレージ · ソフトウェア</td></tr>
+              <tr class="is-match"><td><code>福利厚生</code></td><td><code>'5_基準データ'!$D$27:$D$30</code></td><td>コーヒー・お菓子 · 社内イベント · 交通費補助 · 健康診断</td></tr>
+              <tr class="is-match"><td><code>施設管理</code></td><td><code>'5_基準データ'!$E$27:$E$30</code></td><td>照明 · 空調 · 清掃用品 · 補修・修理</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 4. 連動ドロップダウン用の名前の定義 5 つ — <strong>見出しの文字（事務用品など）と名前の定義が 1 文字まで同じ</strong>でないと <code>INDIRECT</code> は見つけられません</p>
+
+        <h3>連動ドロップダウンを作る — 4 ステップ</h3>
+        <ol class="steps">
+          <li><strong>大分類ごとのリストを列に整理</strong> — 26 行目に大分類の見出し、その下の行に小分類を書きます。空白があるとその下が切れます。</li>
+          <li><strong>見出しと各列を名前の定義に</strong> — B26:E26 を <code>大分類一覧</code>、各列の 27〜30 行目を見出しと同じ名前（<code>事務用品</code>・<code>情報機器</code>・<code>福利厚生</code>・<code>施設管理</code>）で名前の定義にします。数式 &gt; 名前の管理 で範囲を確認してください。</li>
+          <li><strong>大分類ドロップダウン</strong> — <code>C6:C17</code> にデータの入力規則 &gt; リスト &gt; 元の値 <code>=大分類一覧</code>。</li>
+          <li><strong>小分類ドロップダウン</strong> — <code>D6:D17</code> にデータの入力規則 &gt; リスト &gt; 元の値 <code>=INDIRECT($C6)</code>。このとき <code>$C6</code> は<strong>範囲の先頭行（D6）基準の相対参照</strong>なので、下の行では自動で <code>$C7</code>・<code>$C8</code>… と下がります。</li>
+        </ol>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>3_連動ドロップダウン!データの入力規則 2 個 · チェック数式 I6</span></div>
+          <pre><code><span class="tok-cmt">C6:C17  データの入力規則 &gt; リスト &gt; 元の値</span>
+<span class="tok-op">=</span><span class="tok-ref">大分類一覧</span>                          <span class="tok-cmt">→ 事務用品 · 情報機器 · 福利厚生 · 施設管理</span>
+
+<span class="tok-cmt">D6:D17  データの入力規則 &gt; リスト &gt; 元の値</span>
+<span class="tok-op">=</span><span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>)                       <span class="tok-cmt">→ C6 が「事務用品」なら名前の定義 事務用品 の範囲を返す</span>
+
+<span class="tok-cmt">I6  チェック(大分類と小分類が合っているか · 第 4 回の条件付き書式で一致=緑 / 不一致=赤)</span>
+<span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">""</span>,<span class="tok-fn">IFERROR</span>(<span class="tok-fn">IF</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>),<span class="tok-ref">$D6</span>)<span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">"大分類と不一致"</span>,<span class="tok-str">"一致"</span>),<span class="tok-str">"大分類を確認"</span>))</code></pre>
+        </div>
+        <p>
+          <code>INDIRECT(文字)</code> は<strong>文字を参照（範囲）に変える関数</strong>です。C6 に「情報機器」と書いてあれば、
+          <code>INDIRECT($C6)</code> は名前の定義 <code>情報機器</code> が指す <code>$C$27:$C$30</code> の 4 セルをリストとして返します。
+          だから C6 を変えた瞬間に D 列のドロップダウンがその大分類の小分類 4 つに変わります。
+        </p>
+
+        <h3>事故を防ぐ — 「先に大分類を選んでください」と不一致のチェック</h3>
+        <p>
+          連動ドロップダウンで実際によく起きる事故は 2 つです。1 つめ、<strong>大分類を選ばずに小分類を押す</strong>。2 つめ、
+          <strong>大分類を変えたのに前の小分類が残る</strong>。例はどちらも防ぎます。
+        </p>
+        <ul>
+          <li><strong>大分類が空のとき</strong> — <code>INDIRECT($C6)</code> が空の文字を探すとエラーになり、リストが開きません。例の D 列のルールにはエラー タイトル「先に大分類を選んでください」、メッセージ「先に C 列の大分類を選び、そのリストから選んでください。」を入れて、次に何をすればよいかすぐ分かるようにしました。</li>
+          <li><strong>大分類を変えたのに小分類が残ったとき</strong> — Excel のデータの入力規則は<strong>すでに入力されている値</strong>を消しません。そこで I 列の「チェック」数式が <code>COUNTIF(INDIRECT($C6),$D6)</code> で「いま選んでいる大分類のリストに小分類があるか」を調べ、なければ<strong>「大分類と不一致」</strong>と表示します。条件付き書式（第 4 回）で一致は緑、不一致は赤に塗ってあります。</li>
+          <li><strong>名前の定義がない大分類の文字が入ったとき</strong> — <code>INDIRECT</code> が <code>#REF!</code> を出すと <code>IFERROR</code> が「大分類を確認」に変え、数式が壊れないようにしています。</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>C6 大分類</th><th>D6 小分類</th><th>D6 のドロップダウンに出るリスト</th><th>I6 チェック</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td>事務用品</td><td>筆記具</td><td>筆記具 · 用紙・封筒 · デスク用品 · ファイル・バインダー</td><td class="yes">一致</td></tr>
+              <tr><td>情報機器</td><td>筆記具（そのまま残る）</td><td>モニター・周辺機器 · ケーブル・アダプター · ストレージ · ソフトウェア</td><td class="no">大分類と不一致</td></tr>
+              <tr><td>情報機器</td><td>ソフトウェア</td><td>モニター・周辺機器 · ケーブル・アダプター · ストレージ · ソフトウェア</td><td class="yes">一致</td></tr>
+              <tr><td>（空白）</td><td>（何も選べない）</td><td>リストが開かず「先に大分類を選んでください」のエラー</td><td>—</td></tr>
+              <tr><td>不明分類</td><td>どれでも</td><td>—</td><td>大分類を確認</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 5. C6 と D6 を変えてみたときのチェック列の反応 — 例 10 件はすべて「一致」で、合計金額は 364,200 円 です</p>
+        <p>
+          この「チェック」数式は、第 4 回で扱った<strong>条件付き書式</strong>と組になります。<code>I6:I17</code> に <code>=$I6="一致"</code> の緑のルールと
+          <code>=AND($I6&lt;&gt;"",$I6&lt;&gt;"一致")</code> の赤のルールを設定してあるので、組み合わせがずれた行は表の中で目立ちます。
+        </p>
+
+        <h2 id="form"><span class="num">4</span>③ 実務の入力フォーム — 重複・入力ミス・空白を防ぐデータの入力規則 8 個</h2>
+        <p>
+          最後のシートは<strong>備品購入申請の入力フォーム</strong>です。前の 2 つのパターンを合わせ、実務で必要な検証を載せました。
+          1 行で<strong>申請番号・申請日・大分類・小分類・品目・数量・予定金額・ステータス</strong>を受け取り、<strong>ルール 8 個</strong>が不正な入力を止めます。
+          最後の I 列「チェック」は、入力規則を通った値ももう一度点検して「正常 / 申請番号の重複 / 必須項目の未入力 / 大分類・小分類の不一致」と表示します。
+        </p>
+
+        <figure class="shot">
+          <img src="/sheetlab/assets/images/dropdown-input-form-ja.png"
+               alt="4_入力フォーム シート: REQ-001 から REQ-010 までの 10 件が申請番号・申請日・大分類・小分類・品目・数量・予定金額・ステータスとともに入っていて、I 列のチェック列はすべて緑の「正常」である。I6 が選択されて数式バーに重複・必須項目の未入力・大分類/小分類の不一致を調べるチェック数式が見える。19 行目のまとめは「申請 10 件 · チェック正常 10 件 · 要確認 0 件」、20 行目は予定金額の合計 364,200 円 と受付・検討中 5 件 を示している。下のパネルにデータの入力規則 8 個(A6:A17 ユーザー設定 COUNTIF、B6:B17 日付の期間、C6:C17 リスト 大分類一覧、D6:D17 リスト INDIRECT($C6)、E6:E17 ユーザー設定 AND/LEN/TRIM、F6:F17 整数 1〜99、G6:G17 小数 0 より大きい、H6:H17 リスト ステータス一覧)が見える。"
+               width="3000" height="2728" loading="lazy">
+          <figcaption>図 3. 4_入力フォーム — ルール 8 個が入力を止め、I 列のチェックとまとめが結果を 1 行で示します。16〜17 行目は空の入力行です。</figcaption>
+        </figure>
+
+        <h3>ルール 8 個 — 何を止め、どんなメッセージを出すか</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>適用範囲</th><th>種類・条件</th><th>元の値 / 数式</th><th>エラー タイトル・メッセージ</th><th>防ぐもの</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>A6:A17</code> 申請番号</td><td>ユーザー設定</td><td><code class="wrap">=COUNTIF($A$6:$A$17,A6)=1</code></td><td>すでにある申請番号です — 1 回だけ登録</td><td>番号の重複</td></tr>
+              <tr><td><code>B6:B17</code> 申請日</td><td>日付・期間</td><td><code>2026-01-01 〜 2027-12-31</code></td><td>日付を確認してください — 範囲外は拒否</td><td>年の打ち間違い・未来の日付</td></tr>
+              <tr><td><code>C6:C17</code> 大分類</td><td>リスト</td><td><code>=大分類一覧</code></td><td>大分類を選んでください — 4 つのうちから</td><td>入力ミス・空白</td></tr>
+              <tr class="is-match"><td><code>D6:D17</code> 小分類</td><td>リスト・INDIRECT</td><td><code>=INDIRECT($C6)</code></td><td>先に大分類を選んでください — C 列が先</td><td>大分類と合わない小分類</td></tr>
+              <tr><td><code>E6:E17</code> 品目</td><td>ユーザー設定</td><td><code class="wrap">=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code></td><td>品目を入力してください — 2 文字以上</td><td>空白・1 文字</td></tr>
+              <tr><td><code>F6:F17</code> 数量</td><td>整数・期間</td><td><code>1 〜 99</code></td><td>数量は 1〜99 — 整数のみ</td><td>0・小数・過大な入力</td></tr>
+              <tr><td><code>G6:G17</code> 予定金額</td><td>小数・次の値より大きい</td><td><code>&gt; 0</code></td><td>金額を確認してください — 0 より大きい数値</td><td>0 円・マイナス・文字</td></tr>
+              <tr><td><code>H6:H17</code> ステータス</td><td>リスト</td><td><code>=ステータス一覧</code></td><td>ステータスを選んでください — 5 つのうち 1 つ</td><td>ステータスの入力ミス</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 6. 4_入力フォーム のデータの入力規則 8 個 — すべてスタイル「停止」で、「空白を無視する」を外して必須のセルを空のままにできないようにしています</p>
+
+        <h3>重複する番号を防ぐ — COUNTIF のユーザー設定ルール</h3>
+        <p>
+          リストにない「同じ番号 2 回」はリストの種類では防げません。そのときは入力値の種類を<strong>ユーザー設定</strong>に変え、
+          <code>=COUNTIF($A$6:$A$17,A6)=1</code> のように「この範囲で自分の番号がちょうど 1 回のときだけ TRUE」になる数式を入れます。
+          A16 にすでにある <code>REQ-002</code> を入力すると COUNTIF が 2 になり FALSE、「すでにある申請番号です」のエラーが出て入力が止まります。
+          数式の範囲（<code>$A$6:$A$17</code>）は <code>$</code> で固定し、比べるセル（<code>A6</code>）だけを相対参照にすると、下の行では <code>A7</code>・<code>A8</code> と下がります。
+        </p>
+
+        <h3>空白・1 文字を防ぐ — 空白の無視を外す + LEN(TRIM(…))</h3>
+        <p>
+          リストの種類は「空白を無視する」のチェックを外せば空白を防げますが、文字の欄（品目）は直接入力なので別のルールが必要です。
+          例は <code>=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code> で、空白のセル、空白だけの値、1 文字の入力を防ぎます。
+          <code>TRIM</code> が前後の空白を消すので、「 ペン 」のように空白を挟んでも弾かれます。
+        </p>
+
+        <h3>チェック列 — 貼り付けまで拾う安全網</h3>
+        <p>
+          ここで大事な限界があります。<strong>データの入力規則は直接入力したときだけ働き</strong>、別のシートからコピーして貼り付けた値や、
+          マクロ・外部データで入った値には適用されません。そこで例は I 列にチェックの数式を置いて、もう一度確認します。
+        </p>
+        <div class="code-card">
+          <div class="code-head"><span class="lights"><i></i><i></i><i></i></span><span>4_入力フォーム!I6 チェック · B19 まとめ</span></div>
+          <pre><code><span class="tok-cmt">I6  チェック(上から先に当たった問題を 1 つ表示)</span>
+<span class="tok-op">=</span><span class="tok-fn">IF</span>(<span class="tok-ref">$A6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-str">""</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$A$6:$A$17</span>,<span class="tok-ref">$A6</span>)<span class="tok-op">&gt;</span><span class="tok-num">1</span>,<span class="tok-str">"申請番号の重複"</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">OR</span>(<span class="tok-ref">$B6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$C6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$D6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$E6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$F6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$G6</span><span class="tok-op">=</span><span class="tok-str">""</span>,<span class="tok-ref">$H6</span><span class="tok-op">=</span><span class="tok-str">""</span>),<span class="tok-str">"必須項目の未入力"</span>,
+   <span class="tok-fn">IF</span>(<span class="tok-fn">IFERROR</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-fn">INDIRECT</span>(<span class="tok-ref">$C6</span>),<span class="tok-ref">$D6</span>),<span class="tok-num">0</span>)<span class="tok-op">=</span><span class="tok-num">0</span>,<span class="tok-str">"大分類・小分類の不一致"</span>,<span class="tok-str">"正常"</span>))))
+
+<span class="tok-cmt">B19  まとめの 1 行</span>
+<span class="tok-op">=</span><span class="tok-str">"申請 "</span><span class="tok-op">&amp;</span><span class="tok-fn">COUNTA</span>(<span class="tok-ref">$A$6:$A$17</span>)<span class="tok-op">&amp;</span><span class="tok-str">"件 · チェック正常 "</span><span class="tok-op">&amp;</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"正常"</span>)<span class="tok-op">&amp;</span><span class="tok-str">"件 · 要確認 "</span>
+<span class="tok-op">&amp;</span>(<span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"申請番号の重複"</span>)<span class="tok-op">+</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"必須項目の未入力"</span>)<span class="tok-op">+</span><span class="tok-fn">COUNTIF</span>(<span class="tok-ref">$I$6:$I$17</span>,<span class="tok-str">"大分類・小分類の不一致"</span>))<span class="tok-op">&amp;</span><span class="tok-str">"件"</span></code></pre>
+        </div>
+        <p>
+          チェック列は<strong>上から先に当たった問題を 1 つだけ</strong>示します。「申請番号の重複」ならほかのセルを見ずに終わり、
+          重複でなければ空白（必須項目の未入力）を、それも違えば大分類・小分類の組み合わせを見ます。例 10 件はすべて正常なので、
+          まとめの行は<strong>「申請 10 件 · チェック正常 10 件 · 要確認 0 件」</strong>、予定金額の合計 <strong>364,200 円</strong>、
+          受付・検討中 <strong>5 件</strong>（受付 3 + 検討中 2）です。A16 に REQ-002 を貼り付けてみると、チェック列がすぐ「申請番号の重複」に変わり、まとめの要確認が 1 件増えます。
+        </p>
+
+        <h2 id="ux"><span class="num">5</span>エラー メッセージ・入力メッセージの整え方と Google スプレッドシート互換</h2>
+        <h3>メッセージは「なぜ止まったか + 次に何をするか」で</h3>
+        <p>
+          データの入力規則の画面にはタブが 3 つあります。<strong>設定</strong>でルールを、<strong>エラー メッセージ</strong>でエラー画面を、
+          <strong>入力メッセージ</strong>でセルを選んだときに出るヒントを決めます。既定のエラー文は「入力した値は正しくありません。」なので、
+          利用者は何を直せばよいか分かりません。例のように<strong>エラー タイトル（太字の 1 行）</strong>と<strong>メッセージ（次の行動）</strong>を自分で書くと、
+          「リストから選んでください / 項目はリストにある値のみ入力できます。」「先に大分類を選んでください / 先に C 列の大分類を選び、そのリストから選んでください。」のように案内が明確になります。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>エラー スタイル</th><th>動き</th><th>使いどころ</th></tr>
+            </thead>
+            <tbody>
+              <tr class="is-match"><td><strong>停止</strong></td><td>不正な値は入力自体ができない（例のすべてのルール）</td><td>コード・番号のように間違えてはいけない値</td></tr>
+              <tr><td>警告</td><td>「はい / いいえ」を聞き、はいで入力できる</td><td>例外を許す必要がある値</td></tr>
+              <tr><td>情報</td><td>案内を出すだけで入力はそのまま通る</td><td>参考のための入力補助</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 7. エラー スタイル 3 種類 — 「リスト外の値もたまに入れる」なら停止ではなく警告を使います</p>
+
+        <h3>Google スプレッドシートに移すと変わること</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>機能</th><th>Excel</th><th>Google スプレッドシート</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ドロップダウンを作る</td><td>データ &gt; データの入力規則 &gt; リスト</td><td>データ &gt; データの入力規則 &gt; 条件: ドロップダウン（またはセルのメニュー &gt; ドロップダウン）</td></tr>
+              <tr><td>リストの元の値</td><td>名前の定義 <code>=支出項目</code> または範囲</td><td>条件を「範囲から」にしてリストの範囲を指定</td></tr>
+              <tr><td>連動ドロップダウン</td><td>元の値に <code>=INDIRECT($C6)</code></td><td>名前付き範囲（<code>事務用品</code> など）を作り、条件を「数式」にして <code>=INDIRECT($C6)</code></td></tr>
+              <tr><td>エラー メッセージ</td><td>エラー タイトル + メッセージ + 入力メッセージ</td><td>「入力を拒否」チェック + ヘルプテキスト</td></tr>
+              <tr class="is-match"><td>空白を禁止</td><td>「空白を無視する」を外す + ユーザー設定の数式</td><td>その設定がない → チェック列の数式で確認</td></tr>
+              <tr><td>番号の重複を禁止</td><td>ユーザー設定 <code>COUNTIF(...)=1</code></td><td>同じユーザー設定の数式が「数式」の条件で動く</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 8. Excel と Google スプレッドシートの対応 — <code>XLOOKUP</code>・<code>INDIRECT</code>・<code>COUNTIF</code>・<code>IFERROR</code> は Sheets でも同じ文法で動きます</p>
+        <p>
+          xlsx ファイルをそのまま Google スプレッドシートにアップロードすると、名前付き範囲とデータの入力規則はほとんど引き継がれます。
+          ただしリストの元の値が空に見えたり、空白の禁止が消えたりすることがあるので、アップロード後に<strong>データ &gt; データの入力規則</strong>と
+          <strong>データ &gt; 名前付き範囲</strong>を一度確認してください。
+        </p>
+
+        <h2 id="workbook"><span class="num">6</span>無料練習用ワークブックの構成と検証結果</h2>
+        <p>
+          下のファイル 1 つにこの記事のルールと数式がすべて入っています。<strong>青いセルは入力</strong>、灰色のセルは数式で、
+          すべてのシートにドロップダウンとチェックがすでに設定してあるので、値を変えながら反応を確認してください。マクロはなく、Excel 2007 以降で開けます。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>シート</th><th>内容</th><th>入力規則・名前の定義</th><th>変えてみる</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1_使い方</code></td><td>ルールの解答一覧 11 個 · 名前の定義 12 個 · 作り方 4 ステップ · 互換数式 · FAQ</td><td>—</td><td>読むだけ</td></tr>
+              <tr><td><code>2_基本ドロップダウン</code></td><td>支出決裁台帳 10 件 + 予備 2 行（A6:J17）、XLOOKUP の自動入力</td><td>ルール 1 個 · 名前の定義 6 個</td><td>C6「食費」→「交通費」</td></tr>
+              <tr><td><code>3_連動ドロップダウン</code></td><td>備品申請 10 件 + 予備 2 行（A6:I17）、大分類 → 小分類、チェック列</td><td>ルール 2 個 · 条件付き書式 2 個 · 名前の定義 5 個</td><td>C6「事務用品」→「情報機器」</td></tr>
+              <tr class="is-match"><td><code>4_入力フォーム</code></td><td>備品購入申請フォーム 10 件 + 空の入力行 2 つ（A6:I17）、まとめ 2 行</td><td>ルール 8 個 · 条件付き書式 2 個 · 名前の定義 3 種</td><td>A16 に REQ-002 を入力して重複エラーを見る</td></tr>
+              <tr><td><code>5_基準データ</code></td><td>表 A 支出コード表 8 個 · 表 B ステータス 5 個 · 表 C 大分類別の小分類 4×4</td><td>名前の定義 12 個の元データ · 数式 4 個</td><td>A7「食費」を「食事代」に変えてみる</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">表 9. 練習用ワークブックのシート 5 枚 — データの入力規則 11 個、名前の定義 12 個、数式 119 個、条件付き書式 4 個、マクロなし</p>
+        <ul class="dl-list">
+          <li><strong>C6 を「食費」から「交通費」に変えると</strong> — 2 番目のシートの D6 コードが E-1001 → E-1002、勘定科目 旅費交通費、消費税率 10% → 0%、消費税 1,200 円 → 0 円、合計 13,200 円 → 55,000 円 に変わり、全体の合計は 556,850 円 → 598,650 円 になります。</li>
+          <li><strong>16 行目の予備行に C16「慶弔」、H16 50000 を入れると</strong> — コード E-1007・接待交際費・請求書・10%・消費税 5,000 円・合計 55,000 円 が自動で入り、合計は 611,850 円 になります。</li>
+          <li><strong>C6 を「事務用品」から「情報機器」に変えると</strong> — 3 番目のシートの D6 のドロップダウンが情報機器の小分類 4 つに変わります。D6 に残っている「筆記具」は新しいリストにないので、I6 が赤い「大分類と不一致」に変わります。D6 でソフトウェアを選ぶとまた「一致」になります。</li>
+          <li><strong>A16 に REQ-002 を入力すると</strong> — 重複のルールが「すでにある申請番号です」のエラーで止めます。ほかの場所から貼り付けて入った場合は I6・I16 が「申請番号の重複」になり、まとめが「要確認 2 件」に変わります。</li>
+          <li><strong>E6 に「a」または「  ペン 」を入れると</strong> — TRIM 後の長さが 1 なので「品目を入力してください」で止まります。F6 に 0 や 1.5 を入れると「数量は 1〜99」で止まります。</li>
+        </ul>
+        <p>
+          検証は 6 つの方向から行いました。① シート構成・再計算の設定・マクロなし・名前の定義 12 個（名前と正確な範囲、リストの値）をファイルから読み直して期待値と照合しました。
+          ② データの入力規則 <strong>11 個</strong>の適用範囲・種類・演算子・元の値の数式・「空白を無視する」・エラー スタイル/タイトル/メッセージ・入力メッセージを項目ごとに比較しました。
+          ③ 別に作った入力規則の判定器が<strong>ルール 11 個を実際に保存された値に適用</strong>し、対象セル <strong>110 個がすべて通る</strong>ことを確認し、
+          逆に重複番号・範囲外の日付・存在しない分類・大分類と合わない小分類・1 文字の品目・0/小数の数量・マイナスの金額など<strong>不正な入力 38 種類がすべて拒否</strong>されることも確認しました（ルールに実際に止める力があるかを見る逆方向の検証）。
+          ④ 数式 <strong>119 個</strong>は自作の数式評価器がファイルに書かれた数式の文をそのまま読んで評価した結果を、独立した Python のモデルと照合し、元のデータを含む<strong>シナリオ 13 個</strong>を回しました。
+          ⑤ 同じシナリオを <code>formulas</code> エンジンでも計算し、1,222 セルを追加で照合しました。ただし <code>INDIRECT</code> が名前の定義を探す 25 セルは、このエンジンが名前の定義の <code>INDIRECT</code> を解けないため自作の評価器だけで検証しています。
+          ⑥ 条件付き書式 4 個とセルごとの適用結果、個人情報（メール・電話番号・マイナンバー・URL など）0 件まで確認しました。
+          日本語版の結果は<strong>2,528 件の検証 · 失敗 0 件</strong>です。
+        </p>
+        <p>
+          図 1〜3 は、実際のワークブックの値・ルール・色を読み取って描いたシートのキャプチャです。チェック列の色は、Excel が条件付き書式を評価する方法と同じ規則で計算して塗っています。
+        </p>
+
+        <h2 id="mistakes"><span class="num">7</span>よくある失敗 6 つ</h2>
+        <h3>① ドロップダウンの矢印が見えない</h3>
+        <p>
+          データの入力規則 &gt; 設定 で入力値の種類が「リスト」か、「ドロップダウン リストから選択」にチェックが入っているか確認してください。
+          シートが保護されていたり、範囲の一部だけを選んでいたりしても矢印は出ません。なお xlsx のファイル構造では <code>showDropDown</code> の値が逆に働き、
+          ファイルを直接作るときは <code>0</code>（表示）でなければ矢印が出ません。
+        </p>
+        <h3>② リストに値があるのに「リストが空です」のエラーになる</h3>
+        <p>
+          元の値の範囲がほかのシートのときは、範囲を名前の定義で包むか、<code>'5_基準データ'!$A$7:$A$14</code> のようにシート名をシングルクォートで囲んで書きます。
+          範囲の途中に空白があるとその下の値が切れるので、リストは空白を挟まずにつなげてください。
+        </p>
+        <h3>③ 連動ドロップダウンで小分類のリストが変わらない</h3>
+        <p>
+          3 つを確認してください。① 大分類の文字と名前の定義が 1 文字まで同じか（空白を含む）② 小分類ルールの元の値が <code>=INDIRECT($C6)</code> か
+          ③ 小分類ルールの範囲の先頭行が C 列の参照の行（<code>6</code>）と同じか。C6 を「情報機器」に変えたのにリストがそのままだと、名前の定義が事務用品の列を指している場合が多いです。
+        </p>
+        <h3>④ 「空白を無視する」がオンで空白が通る</h3>
+        <p>
+          データの入力規則の「空白を無視する」にチェックが入っていると、空白セルはいつでも許可されます。例の 4 番目のシートのように必須のセルを空にできないようにするには、チェックを外し、
+          文字の欄には <code>=AND(E6&lt;&gt;"",LEN(TRIM(E6))&gt;=2)</code> のようなユーザー設定の数式も添えてください。
+        </p>
+        <h3>⑤ 貼り付けた値がチェックを通る</h3>
+        <p>
+          データの入力規則は直接入力したときだけ働きます。別のシートからコピーして貼り付けたり、マクロで入れたりした値にはルールが適用されないので、
+          4 番目のシートの I 列のチェックのように <code>COUNTIF</code>・<code>IF</code> の数式でもう一度拾い、条件付き書式で色を付けておくのが安全です。
+        </p>
+        <h3>⑥ 名前の定義がセル番地のような名前になっている</h3>
+        <p>
+          名前の定義には <code>E1001</code> のようにセル番地と同じ文字や、空白・ハイフンを含む名前は作れません。例のように <code>支出項目</code>・<code>事務用品</code> のような文字を使ってください。
+          名前の定義を削除すると、その名前を使っていたドロップダウンと数式は <code>#NAME?</code> のエラーに変わります。
+        </p>
+
+        <h2 id="related"><span class="num">8</span>続けて読む: 第 4 回 条件付き書式・第 1 回 XLOOKUP</h2>
+        <p>
+          ドロップダウンで入力を整えたら、次は<strong>その値に色と条件を付ける</strong>番です。第 4 回で扱った条件付き書式は、
+          この記事の「チェック」列を緑・赤に塗るのにそのまま使われ、第 1 回の XLOOKUP は 2 番目のシートのコード自動入力の主役です。
+        </p>
+        <div class="callout">
+          <span class="badge">第 4 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/conditional-formatting-row-highlight-budget.html">Excel 条件付き書式の実践 3 パターン — 行全体の色分け・重複値・予算オーバー警告</a></strong> — <code>=$D6="完了"</code> の行全体の色分け、COUNTIF の重複値、予算オーバー警告とデータ バー。この記事のチェック列の色も同じ条件付き書式のルールです。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">第 1 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/xlookup-multi-criteria.html">Excel XLOOKUP で複数条件検索・左側の列を参照する方法【完全ガイド】</a></strong> — 左側の列の参照、<code>(条件1)*(条件2)</code> の複数条件検索、INDEX/MATCH の互換数式と注文表のサンプル。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">第 2 回</span>
+          <div>
+            <p><strong><a href="/sheetlab/ja/posts/sumifs-monthly-budget-tracker.html">SUMIFS・COUNTIFS で月別・カテゴリ別の家計簿を自動集計する方法</a></strong> — ドロップダウンで選んだカテゴリ別の合計を <code>SUMIFS</code> で集計する次のステップ。</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="badge">テンプレート</span>
+          <div>
+            <p><strong>このドロップダウンとコード連動を実際の家計簿で使いたいなら</strong> — SheetLab の<strong>2027 家計簿</strong>テンプレート（Excel・Google スプレッドシート、自動計算）にはカテゴリのドロップダウンと自動集計が入っています。Kmong で<strong>「시트랩웍스」</strong>を検索すると確認できます。</p>
+          </div>
+        </div>
+
+        <h2 id="faq">よくある質問</h2>
+        <div class="faq">
+          <details>
+            <summary>Excel のドロップダウン リストはどう作りますか？</summary>
+            <div class="faq-body">ドロップダウンを設定するセル範囲（例: <code>C6:C17</code>）を選び、<strong>データ &gt; データの入力規則 &gt; 設定</strong> で入力値の種類を「リスト」に変え、元の値に <code>=支出項目</code> のような名前の定義、<code>='5_基準データ'!$A$7:$A$14</code> のような範囲、または <code>"完了,進行中,遅延,保留"</code> のようにカンマでつないだ値を入れます。「ドロップダウン リストから選択」にチェックが入っている必要があります。</div>
+          </details>
+          <details>
+            <summary>連動ドロップダウンでなぜ =INDIRECT($C6) を使うのですか？</summary>
+            <div class="faq-body"><code>INDIRECT</code> は文字を参照に変える関数です。C6 に「事務用品」とあれば、<code>=INDIRECT($C6)</code> は「事務用品」という名前の定義が指す小分類のリストを返します。だから大分類を変えると小分類のリストもその大分類のものに変わります。このとき大分類の文字と名前の定義が 1 文字まで同じである必要があります。</div>
+          </details>
+          <details>
+            <summary>リストにない値も入力できるようにするには？</summary>
+            <div class="faq-body">データの入力規則の「エラー メッセージ」タブでスタイルを「警告」または「情報」に変えると、リスト外の値も入力できます。逆にリスト外を完全に拒否するにはスタイル「停止」とエラー メッセージを使います。</div>
+          </details>
+          <details>
+            <summary>Google スプレッドシートでも連動ドロップダウンはできますか？</summary>
+            <div class="faq-body">はい。<strong>データ &gt; データの入力規則</strong> で条件を「ドロップダウン」にし、大分類用の名前付き範囲（<code>事務用品</code> など）を作ったうえで、小分類のセルは条件を「数式」にして <code>=INDIRECT($C6)</code> を入れれば同じように動きます。xlsx をまとめてアップロードすると一部の設定が変わるので、名前付き範囲と入力規則を一度確認してください。</div>
+          </details>
+          <details>
+            <summary>データの入力規則を設定したのに、貼り付けた値はなぜ通りますか？</summary>
+            <div class="faq-body">データの入力規則はセルに直接入力したときだけ働き、他の場所からコピーして貼り付けた値やマクロで入った値には適用されません。そのため、<code>4_入力フォーム</code> のようにチェック列（I 列）へ <code>COUNTIF</code>・<code>IF</code> の数式を置き、条件付き書式で色を付けて拾うのが安全です。</div>
+          </details>
+          <details>
+            <summary>Excel 2019 以前で XLOOKUP が #NAME? になります。</summary>
+            <div class="faq-body">XLOOKUP は Excel 365 と 2021 からです。D〜G 列の数式を <code>=IF($C6="","",VLOOKUP($C6,支出表,2,FALSE))</code> のような VLOOKUP 互換数式に変えれば Excel 2007 以降でも動きます。3 番目の引数（2〜5）でコード・勘定科目・消費税率・証憑を選びます。</div>
+          </details>
+        </div>
+      </article>
+
+      <div class="post-cta">
+        <div>
+          <h2>練習用ワークブックで試してみましょう</h2>
+          <p>C6 の項目を変え、大分類を変え、A16 に重複した番号を入れてみると、ドロップダウン・連動・チェックがどう反応するかすぐ分かります。</p>
+        </div>
+        <a class="btn" href="/sheetlab/assets/downloads/dropdown-dependent-practice-ja.xlsx" download>⬇ 無料の練習用ブックを入手</a>
+      </div>
+
+      <nav class="article-nav" aria-label="他の言語で読む">
+        <span>他の言語で読む：</span>
+        <span>
+          <a href="/sheetlab/ko/posts/dropdown-list-dependent-validation.html" hreflang="ko" lang="ko">한국어</a> ·
+          <a href="/sheetlab/en/posts/dropdown-list-dependent-validation.html" hreflang="en" lang="en">English</a> ·
+          <a href="/sheetlab/ja/">日本語の記事一覧</a>
+        </span>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a class="brand brand--small" href="/sheetlab/ja/">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span class="brand-name">SheetLab</span>
+        </a>
+        <p>実務ですぐ使える Excel・Google スプレッドシートのガイドと無料テンプレート。</p>
+      </div>
+      <div class="footer-links">
+        <a href="/sheetlab/ko/">한국어</a>
+        <a href="/sheetlab/en/">English</a>
+        <a href="https://github.com/J-MU/sheetlab">GitHub リポジトリ</a>
+        <a href="/sheetlab/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+    <div class="container footer-note">© 2026 SheetLab · Static site on GitHub Pages</div>
+  </footer>
+</body>
+</html>

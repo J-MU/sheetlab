@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SheetLab — Practical Excel &amp; Google Sheets guides with free templates</title>
-  <meta name="description" content="Step-by-step Excel and Google Sheets guides with downloadable .xlsx workbooks. New guide: SUMIFS &amp; COUNTIFS for a monthly budget tracker, plus XLOOKUP for multiple criteria and left lookups.">
+  <meta name="description" content="Step-by-step Excel and Google Sheets guides with downloadable .xlsx workbooks. New: drop-down lists and dependent drop-downs with data validation, plus conditional formatting, SUMIFS budget trackers and XLOOKUP for multiple criteria.">
   <link rel="canonical" href="https://j-mu.github.io/sheetlab/en/">
   <link rel="alternate" hreflang="ko" href="https://j-mu.github.io/sheetlab/ko/">
   <link rel="alternate" hreflang="en" href="https://j-mu.github.io/sheetlab/en/">
@@ -16,14 +16,14 @@
   <meta property="og:title" content="SheetLab — Practical Excel &amp; Google Sheets guides with free templates">
   <meta property="og:description" content="Practical formula guides with ready-to-use .xlsx workbooks.">
   <meta property="og:url" content="https://j-mu.github.io/sheetlab/en/">
-  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+  <meta property="og:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-en.png">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ko_KR">
   <meta property="og:locale:alternate" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SheetLab — Practical Excel &amp; Google Sheets guides with free templates">
   <meta name="twitter:description" content="Practical formula guides with ready-to-use .xlsx workbooks.">
-  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/xlookup-multi-formula.png">
+  <meta name="twitter:image" content="https://j-mu.github.io/sheetlab/assets/images/dropdown-dependent-en.png">
 
   <link rel="icon" href="/sheetlab/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/sheetlab/assets/css/style.css">
@@ -56,8 +56,8 @@
           explanation. Every guide comes with a visual walkthrough and a <strong>downloadable practice workbook (.xlsx)</strong>.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">Read the latest guide →</a>
-          <a class="btn btn-ghost" href="/sheetlab/assets/downloads/sumifs-monthly-budget-tracker.xlsx" download>⬇ New sample workbook (.xlsx)</a>
+          <a class="btn btn-primary" href="/sheetlab/en/posts/dropdown-list-dependent-validation.html">Read the latest guide →</a>
+          <a class="btn btn-ghost" href="/sheetlab/assets/downloads/dropdown-dependent-practice-en.xlsx" download>⬇ New sample workbook (.xlsx)</a>
         </div>
       </div>
     </section>
@@ -67,10 +67,36 @@
         <div class="section-head">
           <div>
             <h2>Guides</h2>
-            <p>The newest guides on SheetLab, latest first.</p>
+            <p>Every guide on SheetLab, latest first.</p>
           </div>
         </div>
         <div class="card-grid">
+          <a class="card" href="/sheetlab/en/posts/dropdown-list-dependent-validation.html">
+            <div class="card-thumb">
+              <img src="/sheetlab/assets/images/dropdown-dependent-en.png"
+                   alt="The 3_Dependent_Dropdown sheet: column C category drop-down (=CategoryList), column D subcategory drop-down (=INDIRECT($C6)) and a green 'Match' check column, with the validation and defined-names panels below"
+                   width="3000" height="2316" loading="lazy">
+            </div>
+            <div class="card-body">
+              <span class="card-meta">Excel · Data validation · 2027-01-02</span>
+              <h3>Drop-down Lists &amp; Dependent Drop-downs: Data Validation, XLOOKUP, INDIRECT</h3>
+              <p>A drop-down that fills codes and VAT with XLOOKUP, a category → subcategory dependent list built on INDIRECT and defined names, and an input form that blocks duplicates and blanks — free workbook included.</p>
+              <span class="card-link">Read the guide →</span>
+            </div>
+          </a>
+          <a class="card" href="/sheetlab/en/posts/conditional-formatting-row-highlight-budget.html">
+            <div class="card-thumb">
+              <img src="/sheetlab/assets/images/conditional-formatting-budget-alert-en.png"
+                   alt="The 4_Budget_Alert sheet: red over-budget rows, amber rows at 90 % or more, a usage data bar, the result line 'Within budget — $156 left (6.1% spare)' and the rules manager with four rules"
+                   width="3000" height="2236" loading="lazy">
+            </div>
+            <div class="card-body">
+              <span class="card-meta">Excel · Conditional formatting · 2027-01-02</span>
+              <h3>Conditional Formatting in Practice: Whole-row Colour, Duplicates, Budget Alert</h3>
+              <p>Colour the whole row with =$D6="Done", flag duplicate codes with COUNTIF, and turn a row red the moment spending passes the budget — with a data bar and a free workbook.</p>
+              <span class="card-link">Read the guide →</span>
+            </div>
+          </a>
           <a class="card" href="/sheetlab/en/posts/sumifs-monthly-budget-tracker.html">
             <div class="card-thumb">
               <img src="/sheetlab/assets/images/sumifs-monthly-summary.png"
